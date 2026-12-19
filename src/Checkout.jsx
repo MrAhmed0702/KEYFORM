@@ -1,6 +1,6 @@
 import { canPay, canUseCod } from "./domain/pricing";
 import { useEffect, useState } from "react";
-import { money } from "./store";
+import { money } from "./money";
 
 const methods = ["UPI", "Card", "Net banking", "Cash on delivery"];
 const banks = [

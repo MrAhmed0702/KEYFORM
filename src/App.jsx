@@ -15,10 +15,10 @@ import {
 import Board from "./Board";
 import Checkout from "./Checkout";
 import { products, byId, switches } from "./domain/products";
-import { merge } from "./domain/cart";
-import { bill } from "./domain/pricing";
-import { money } from "./store";
-import { read, persist } from "./persistence";
+import { useSelector, useDispatch } from "react-redux";
+import { actions, selectSummary, completeOrder, selectCount } from "./store";
+import { money } from "./money";
+
 function explain(o) {
   return o.reason === "expired"
     ? "Offer expired"
@@ -27,12 +27,12 @@ function explain(o) {
 import "./App.css";
 
 export default function App() {
-  const [state, set] = useState(read);
-  const { items, likes, code } = state;
-  const [now] = useState(Date.now);
-  const b = bill(items, code, now);
-  const [page, show] = useState("Shop"),
-    [order, receipt] = useState(null);
+  const dispatch = useDispatch();
+  const { items, likes, code, order } = useSelector((s) => s.shopping);
+  const count = useSelector(selectCount);
+  const b = useSelector(selectSummary);
+  const [page, show] = useState("Shop");
+
   const [query, search] = useState(""),
     [size, filter] = useState(0),
     [sort, sortBy] = useState("Featured");
@@ -45,22 +45,12 @@ export default function App() {
     const timer = setTimeout(() => load(false), 350);
     return () => clearTimeout(timer);
   }, []);
-  useEffect(() => {
-    persist(state);
-  }, [state]);
-  function update(next, c = code) {
-    set({
-      ...state,
-      items: next,
-      code: bill(next, c, Date.now()).coupon?.code,
-    });
-  }
+
   function go(dest) {
     show(dest);
     window.scrollTo(0, 0);
     search("");
     filter(0);
-    if (dest === "Success") update([], null);
   }
   function browse() {
     go("Shop");
@@ -117,7 +107,7 @@ export default function App() {
             <Heart fill={likes.length ? "currentColor" : "none"} />
           </button>
           <button className="bag" onClick={() => go("Bag")}>
-            <ShoppingBag /> Bag <b>{items.reduce((n, i) => n + i.qty, 0)}</b>
+            <ShoppingBag /> Bag <b>{count}</b>
           </button>
         </nav>
       </header>
@@ -238,14 +228,7 @@ export default function App() {
                         className="love"
                         aria-label={"Save " + p.name}
                         aria-pressed={likes.includes(p.id)}
-                        onClick={() =>
-                          set({
-                            ...state,
-                            likes: likes.includes(p.id)
-                              ? likes.filter((id) => id !== p.id)
-                              : [...likes, p.id],
-                          })
-                        }
+                        onClick={() => dispatch(actions.toggleSaved(p.id))}
                       >
                         <Heart />
                       </button>
@@ -278,14 +261,12 @@ export default function App() {
             ) : (
               <div className="split">
                 <div>
-                  {items.map((i, k) => {
-                    const p = byId[i.id],
-                      rest = items.filter((_, j) => j !== k);
+                  {items.map((i) => {
+                    const p = byId[i.id];
                     function change(qty) {
-                      update(
-                        items.map((a, j) => (j === k ? { ...a, qty } : a)),
-                      );
+                      dispatch(actions.edit({ line: i, qty }));
                     }
+
                     return (
                       <div className="line panel" key={i.id + i.variant}>
                         <Board p={p} />
@@ -294,7 +275,7 @@ export default function App() {
                             <h3>{p.name}</h3>
                             <button
                               aria-label={"Remove " + p.name}
-                              onClick={() => update(rest)}
+                              onClick={() => dispatch(actions.remove(i))}
                             >
                               <Trash2 />
                             </button>
@@ -303,8 +284,11 @@ export default function App() {
                             aria-label={"Switch for " + p.name}
                             value={i.variant}
                             onChange={(e) =>
-                              update(
-                                merge(rest, { ...i, variant: e.target.value }),
+                              dispatch(
+                                actions.edit({
+                                  line: i,
+                                  variant: e.target.value,
+                                }),
                               )
                             }
                           >
@@ -339,7 +323,7 @@ export default function App() {
                     <Tag /> View coupons <ArrowRight />
                   </button>
                   {b.coupon && (
-                    <button onClick={() => update(items, null)}>
+                    <button onClick={() => dispatch(actions.setCoupon(null))}>
                       Remove {code} <X />
                     </button>
                   )}
@@ -356,7 +340,7 @@ export default function App() {
           <Coupons
             b={b}
             apply={(c) => {
-              update(items, c);
+              dispatch(actions.setCoupon(c));
               go("Bag");
             }}
           />
@@ -365,14 +349,7 @@ export default function App() {
             b={b}
             Summary={Summary}
             finish={(method) => {
-              receipt({
-                method,
-                items,
-                due: b.due,
-                date: new Date(),
-                id: crypto.randomUUID().slice(0, 8).toUpperCase(),
-              });
-              go("Success");
+              if (dispatch(completeOrder(method, b.due))) go("Success");
             }}
           />
         ) : (
@@ -380,7 +357,7 @@ export default function App() {
             <Check className="success" />
             <h2>Order confirmed.</h2>
             <p>
-              #{order.id} · {order.date.toLocaleString("en-IN")}
+              #{order.id} · {new Date(order.date).toLocaleString("en-IN")}
             </p>
             <h3>
               {order.method === "Cash on delivery" ? "Due on delivery" : "Paid"}{" "}
@@ -388,7 +365,7 @@ export default function App() {
             </h3>
             {order.items.map((i) => (
               <p key={i.id + i.variant}>
-                {i.qty} × {byId[i.id].name} — {i.variant}
+                {i.qty} × {i.name} — {i.variant}
               </p>
             ))}
             <p>
@@ -419,13 +396,14 @@ export default function App() {
             key={selected.id}
             onSubmit={(e) => {
               e.preventDefault();
-              update(
-                merge(items, {
+              dispatch(
+                actions.add({
                   id: selected.id,
                   qty: 1,
                   variant: e.target.elements.variant.value,
                 }),
               );
+
               dialog.current.close();
               go("Bag");
             }}
