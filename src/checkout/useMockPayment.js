@@ -1,6 +1,7 @@
+import { actions } from "../features/shopping/shoppingSlice";
+import { completeOrder } from "../features/shopping/shoppingThunks";
 import { useRef, useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
-import { actions, completeOrder } from "../store";
 import { cardErrors } from "../domain/validation";
 export function useMockPayment() {
   const dispatch = useDispatch();

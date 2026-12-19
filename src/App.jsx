@@ -1,3 +1,7 @@
+import {
+  selectOrder,
+  selectCartItems,
+} from "./features/shopping/shoppingSelectors";
 import { lazy, useState, Suspense, useEffect, useRef } from "react";
 import {
   BrowserRouter,
@@ -21,14 +25,14 @@ const Success = lazy(() => import("./pages/Success"));
 
 function Receipt() {
   const { id } = useParams();
-  const order = useSelector((s) => s.shopping.order);
+  const order = useSelector(selectOrder);
   return order?.id === id ? <Success /> : <Navigate replace to="/" />;
 }
 function ShoppingPage() {
   const { pathname } = useLocation();
-  const hasItems = useSelector((s) => s.shopping.items.length > 0);
+  const hasItems = useSelector((state) => selectCartItems(state).length > 0);
   const bag = pathname.replace(/\/$/, "").toLowerCase() === "/bag";
-  const orderId = useSelector((s) => s.shopping.order?.id);
+  const orderId = useSelector((state) => selectOrder(state)?.id);
   const [previousOrder] = useState(orderId);
   // Clearing the cart during completion must not trigger a competing bag redirect.
   if (!bag && !hasItems) {

@@ -1,9 +1,10 @@
+import { selectOrder } from "../features/shopping/shoppingSelectors";
 import { Link } from "react-router";
 import { Check, ArrowRight } from "lucide-react";
 import { useSelector } from "react-redux";
 import { money } from "../money";
 export default function Success() {
-  const order = useSelector((s) => s.shopping.order);
+  const order = useSelector(selectOrder);
   return (
     <div className="narrow panel">
       <Check className="success" />

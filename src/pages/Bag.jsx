@@ -1,7 +1,11 @@
+import {
+  selectCartItems,
+  selectSummary,
+} from "../features/shopping/shoppingSelectors";
+import { actions } from "../features/shopping/shoppingSlice";
 import { Link } from "react-router";
 import { X, Trash2, Tag, ArrowRight } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
-import { actions, selectSummary } from "../store";
 import { byId, switches } from "../domain/products";
 import { money } from "../money";
 import Board from "../Board";
@@ -68,7 +72,7 @@ function CartItem({ item }) {
 }
 export default function Bag() {
   const dispatch = useDispatch();
-  const items = useSelector((s) => s.shopping.items);
+  const items = useSelector(selectCartItems);
   const summary = useSelector(selectSummary);
   const code = summary.coupon?.code;
   return (

@@ -1,9 +1,12 @@
+import {
+  selectCount,
+  selectWishlistIds,
+} from "../features/shopping/shoppingSelectors";
 import { Link } from "react-router";
 import { ShoppingBag, Heart, Search } from "lucide-react";
 import { useSelector } from "react-redux";
-import { selectCount } from "../store";
 export default function Header() {
-  const likes = useSelector((s) => s.shopping.likes);
+  const likes = useSelector(selectWishlistIds);
   const count = useSelector(selectCount);
   return (
     <header>

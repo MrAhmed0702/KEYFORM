@@ -1,11 +1,11 @@
 import { it, expect, vi, afterEach } from "vitest";
+import { makeStore } from "../src/store";
+import { actions } from "../src/features/shopping/shoppingSlice";
 import {
-  actions,
-  makeStore,
   selectCount,
   selectSummary,
-  completeOrder,
-} from "../src/store";
+} from "../src/features/shopping/shoppingSelectors";
+import { completeOrder } from "../src/features/shopping/shoppingThunks";
 const axis = { id: 0, qty: 1, variant: "Linear Red" };
 afterEach(() => {
   vi.useRealTimers();

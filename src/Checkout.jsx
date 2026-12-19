@@ -1,6 +1,9 @@
+import {
+  selectSummary,
+  selectTimestamp,
+} from "./features/shopping/shoppingSelectors";
 import { useState } from "react";
 import { useSelector } from "react-redux";
-import { selectSummary } from "./store";
 import { Summary } from "./components/Shared";
 import { canPay, canUseCod } from "./domain/pricing";
 import { money } from "./money";
@@ -16,7 +19,7 @@ const methods = {
 };
 export default function Checkout() {
   const summary = useSelector(selectSummary);
-  const now = useSelector((s) => s.shopping.now);
+  const now = useSelector(selectTimestamp);
   const [address, choose] = useState(defaultAddress);
   const [method, select] = useState("upi");
   const [upi, setUpi] = useState("");

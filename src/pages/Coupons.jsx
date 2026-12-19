@@ -1,8 +1,9 @@
+import { selectSummary } from "../features/shopping/shoppingSelectors";
+import { actions } from "../features/shopping/shoppingSlice";
 import { useNavigate } from "react-router";
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { actions, selectSummary } from "../store";
 import { money } from "../money";
 function explain(offer) {
   return offer.reason === "expired"

@@ -1,3 +1,5 @@
+import { selectWishlistIds } from "../features/shopping/shoppingSelectors";
+import { actions } from "../features/shopping/shoppingSlice";
 import { useNavigate, useSearchParams } from "react-router";
 import { useState, useRef } from "react";
 import {
@@ -10,7 +12,6 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
-import { actions } from "../store";
 import { products, switches } from "../domain/products";
 import { money } from "../money";
 import Board from "../Board";
@@ -62,7 +63,7 @@ function Hero({ choose }) {
 }
 function ProductCard({ p, choose }) {
   const dispatch = useDispatch();
-  const saved = useSelector((s) => s.shopping.likes.includes(p.id));
+  const saved = useSelector((state) => selectWishlistIds(state).includes(p.id));
   return (
     <article key={p.id}>
       <div className="photo">
@@ -149,7 +150,7 @@ function VariantDialog({ dialog, selected }) {
   );
 }
 export default function Catalog({ page }) {
-  const likes = useSelector((s) => s.shopping.likes);
+  const likes = useSelector(selectWishlistIds);
   const [params, setParams] = useSearchParams();
   const query = params.get("q") || "";
   const layout = Number(params.get("layout"));
