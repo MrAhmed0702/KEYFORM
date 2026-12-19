@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   ShoppingBag,
   Heart,
@@ -14,22 +14,23 @@ import {
 } from "lucide-react";
 import Board from "./Board";
 import Checkout from "./Checkout";
-import { products, switches, money, bill, merge } from "./store";
+import { products, byId, switches } from "./domain/products";
+import { merge } from "./domain/cart";
+import { bill } from "./domain/pricing";
+import { money } from "./store";
+import { read, persist } from "./persistence";
+function explain(o) {
+  return o.reason === "expired"
+    ? "Offer expired"
+    : "Add " + money(o.shortfall) + " more to unlock";
+}
 import "./App.css";
 
-function read() {
-  try {
-    return (
-      JSON.parse(localStorage.getItem("keyform")) || { items: [], likes: [] }
-    );
-  } catch {
-    return { items: [], likes: [] };
-  }
-}
 export default function App() {
   const [state, set] = useState(read);
   const { items, likes, code } = state;
-  const b = bill(items, code);
+  const [now] = useState(Date.now);
+  const b = bill(items, code, now);
   const [page, show] = useState("Shop"),
     [order, receipt] = useState(null);
   const [query, search] = useState(""),
@@ -45,14 +46,14 @@ export default function App() {
     return () => clearTimeout(timer);
   }, []);
   useEffect(() => {
-    try {
-      localStorage.setItem("keyform", JSON.stringify(state));
-    } catch {
-      console.warn("Bag storage unavailable");
-    }
+    persist(state);
   }, [state]);
   function update(next, c = code) {
-    set({ ...state, items: next, code: bill(next, c).coupon?.code });
+    set({
+      ...state,
+      items: next,
+      code: bill(next, c, Date.now()).coupon?.code,
+    });
   }
   function go(dest) {
     show(dest);
@@ -278,7 +279,7 @@ export default function App() {
               <div className="split">
                 <div>
                   {items.map((i, k) => {
-                    const p = products[i.id],
+                    const p = byId[i.id],
                       rest = items.filter((_, j) => j !== k);
                     function change(qty) {
                       update(
@@ -387,7 +388,7 @@ export default function App() {
             </h3>
             {order.items.map((i) => (
               <p key={i.id + i.variant}>
-                {i.qty} × {products[i.id].name} — {i.variant}
+                {i.qty} × {byId[i.id].name} — {i.variant}
               </p>
             ))}
             <p>
@@ -476,7 +477,7 @@ function Summary({ b, children }) {
       ))}
       <p>
         {b.shipping
-          ? "Add " + money(1000 - b.total) + " more for free delivery"
+          ? "Add " + money(b.shortfall) + " more for free delivery"
           : "Free delivery unlocked"}
       </p>
       <h3 className="row">
@@ -501,7 +502,9 @@ function Coupons({ b, apply }) {
           if (o && !o.reason) apply(o.code);
           else
             warn(
-              o?.reason || "Unknown code. Check the spelling and try again.",
+              o
+                ? explain(o)
+                : "Unknown code. Check the spelling and try again.",
             );
         }}
       >
@@ -538,8 +541,12 @@ function Coupons({ b, apply }) {
                     ? o.percent + "% off up to " + money(o.cap)
                     : money(o.cap) + " off"}
                 </p>
-                Minimum {money(o.min)} · Expires 31 Dec 2027
-                {locked && <p>{o.reason}</p>}
+                Minimum {money(o.min)} · Expires{" "}
+                {new Date(o.expires).toLocaleDateString("en-GB", {
+                  dateStyle: "medium",
+                  timeZone: "Asia/Kolkata",
+                })}
+                {locked && <p>{explain(o)}</p>}
               </div>
             ))}
         </section>

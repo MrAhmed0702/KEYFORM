@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from "react";
+import { canPay, canUseCod } from "./domain/pricing";
+import { useEffect, useState } from "react";
 import { money } from "./store";
 
 const methods = ["UPI", "Card", "Net banking", "Cash on delivery"];
@@ -37,7 +38,8 @@ export default function Checkout({ b, Summary, finish }) {
     [error, warn] = useState("");
   const [month, year] = expiry.split("/");
   const [now] = useState(() => new Date());
-  const current = month >= 1 &&
+  const current =
+    month >= 1 &&
     month <= 12 &&
     year?.length === 2 &&
     new Date(2000 + Number(year), Number(month), 1) > now;
@@ -49,7 +51,7 @@ export default function Checkout({ b, Summary, finish }) {
       cvv.length === 3 &&
       /^[a-z][a-z .'-]+$/i.test(name.trim()),
     bank,
-    b.due < 5000,
+    canUseCod(b.due),
   ][methods.indexOf(method)];
   useEffect(() => {
     if (!busy) return;
@@ -124,7 +126,7 @@ export default function Checkout({ b, Summary, finish }) {
                     type="radio"
                     name="method"
                     checked={m === method}
-                    disabled={i === 3 && b.due >= 5000}
+                    disabled={i === 3 && !canUseCod(b.due)}
                     onChange={() => {
                       select(m);
                       warn("");
@@ -261,7 +263,7 @@ export default function Checkout({ b, Summary, finish }) {
             <div role="alert">{error}</div>
             <button
               className="primary"
-              disabled={!address || !valid || busy}
+              disabled={!canPay(b.due) || !address || !valid || busy}
               onClick={() => process(true)}
             >
               {busy
