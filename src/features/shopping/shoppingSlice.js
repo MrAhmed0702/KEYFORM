@@ -10,84 +10,109 @@ export const initialShopping = {
   order: null,
   now: 0,
 };
-const matches = (a, b) => a.id === b.id && a.variant === b.variant;
-function reconcile(state, now) {
+
+// Capture time once, when the caller creates the action.
+function prepareWithTimestamp(payload) {
+  return { payload, meta: { now: Date.now() } };
+}
+
+function reconcileCoupon(state, now) {
+  const orderSummary = bill(state.items, state.code, now);
   state.now = now;
-  state.code = bill(state.items, state.code, now).coupon?.code ?? null;
+  state.code = orderSummary.coupon?.code ?? null;
+  return orderSummary;
 }
-// Stamp actions before dispatch so reducer replay never reads the system clock.
-function timed(change) {
-  return {
-    prepare: (payload) => ({ payload, meta: { now: Date.now() } }),
-    reducer(state, { payload, meta }) {
-      change(state, payload);
-      reconcile(state, meta.now);
-    },
+
+function sameLine(cartItem, line) {
+  return cartItem.id === line.id && cartItem.variant === line.variant;
+}
+
+function editCartItem(items, changes) {
+  const index = items.findIndex((cartItem) => sameLine(cartItem, changes.line));
+  if (index === -1) return items;
+
+  const current = items[index];
+  const updated = {
+    id: current.id,
+    variant: changes.variant ?? current.variant,
+    qty: changes.qty ?? current.qty,
   };
+  if (!validLine(updated)) return items;
+
+  if (updated.variant === current.variant) {
+    return items.with(index, updated);
+  }
+
+  const otherItems = items.filter((_, position) => position !== index);
+  const merged = merge(otherItems, updated);
+  // A rejected merge (for example, quantity overflow) must keep the original line.
+  if (merged === otherItems) return items;
+  return merged;
 }
+
 const shopping = createSlice({
   name: "shopping",
   initialState: initialShopping,
   reducers: {
-    add: timed((state, line) => {
-      if (validLine(line)) {
-        const { id, variant, qty } = line;
-        state.items = merge(state.items, { id, variant, qty });
-      }
-    }),
-    remove: timed((state, line) => {
-      state.items = state.items.filter((i) => !matches(i, line));
-    }),
-    edit: timed((state, { line, qty, variant }) => {
-      const index = state.items.findIndex((i) => matches(i, line));
-      if (index < 0) return;
-      const current = state.items[index];
-      const next = {
-        id: current.id,
-        variant: variant ?? current.variant,
-        qty: qty ?? current.qty,
-      };
-      if (!validLine(next)) return;
-      if (current.variant === next.variant) {
-        state.items[index] = next;
-        return;
-      }
-      const rest = state.items.filter((_, i) => i !== index);
-      const merged = merge(rest, next);
-      if (merged !== rest) state.items = merged;
-    }),
-    setCoupon: timed((state, code) => {
-      state.code = code;
-    }),
-    refresh(state, { payload }) {
-      reconcile(state, payload);
+    add: {
+      prepare: prepareWithTimestamp,
+      reducer(state, action) {
+        const cartItem = action.payload;
+        if (validLine(cartItem)) {
+          const { id, variant, qty } = cartItem;
+          state.items = merge(state.items, { id, variant, qty });
+        }
+        reconcileCoupon(state, action.meta.now);
+      },
     },
-    toggleSaved(state, { payload: id }) {
-      if (Number.isSafeInteger(id) && byId[id])
-        state.likes = state.likes.includes(id)
-          ? state.likes.filter((n) => n !== id)
-          : [...state.likes, id];
+    remove: {
+      prepare: prepareWithTimestamp,
+      reducer(state, action) {
+        const line = action.payload;
+        state.items = state.items.filter(
+          (cartItem) => !sameLine(cartItem, line),
+        );
+        reconcileCoupon(state, action.meta.now);
+      },
     },
-    completed(state, { payload: { method, due, date, id } }) {
-      reconcile(state, date);
-      if (
-        !canPay(due) ||
-        bill(state.items, state.code, date).due !== due ||
-        state.order?.id === id
-      )
-        return;
+    edit: {
+      prepare: prepareWithTimestamp,
+      reducer(state, action) {
+        state.items = editCartItem(state.items, action.payload);
+        reconcileCoupon(state, action.meta.now);
+      },
+    },
+    setCoupon: {
+      prepare: prepareWithTimestamp,
+      reducer(state, action) {
+        state.code = action.payload;
+        reconcileCoupon(state, action.meta.now);
+      },
+    },
+    refresh(state, action) {
+      reconcileCoupon(state, action.payload);
+    },
+    toggleSaved(state, action) {
+      const productId = action.payload;
+      if (!Number.isSafeInteger(productId) || !byId[productId]) return;
+      if (state.likes.includes(productId)) {
+        state.likes = state.likes.filter((id) => id !== productId);
+      } else {
+        state.likes.push(productId);
+      }
+    },
+    completed(state, action) {
+      const { id, method, due, date } = action.payload;
+      const orderSummary = reconcileCoupon(state, date);
+      if (state.order?.id === id) return;
+      if (!canPay(due) || orderSummary.due !== due) return;
       if (method === "Cash on delivery" && !canUseCod(due)) return;
-      state.order = {
-        id,
-        method,
-        due,
-        date,
-        items: state.items.map((i) => ({
-          ...i,
-          name: byId[i.id].name,
-          price: byId[i.id].price,
-        })),
-      };
+
+      const purchasedItems = state.items.map((cartItem) => {
+        const product = byId[cartItem.id];
+        return { ...cartItem, name: product.name, price: product.price };
+      });
+      state.order = { id, method, due, date, items: purchasedItems };
       state.items = [];
       state.code = null;
     },
