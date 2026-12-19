@@ -4,6 +4,14 @@ import {
 } from "./features/shopping/shoppingSelectors";
 import { useState } from "react";
 import { useSelector } from "react-redux";
+import {
+  AlertCircle,
+  Banknote,
+  CreditCard,
+  Info,
+  Landmark,
+  QrCode,
+} from "lucide-react";
 import { Summary } from "./components/Shared";
 import { canPay, canUseCod } from "./domain/pricing";
 import { money } from "./money";
@@ -11,12 +19,30 @@ import { banks, testCards, validUpi, cardErrors } from "./domain/validation";
 import { useMockPayment } from "./checkout/useMockPayment";
 import { AddressSection, defaultAddress } from "./checkout/AddressSection";
 import { CardPayment, UpiPayment, NetBanking } from "./checkout/PaymentFields";
+
 const methods = {
-  upi: "UPI",
-  card: "Card",
-  bank: "Net banking",
-  cod: "Cash on delivery",
+  upi: {
+    label: "UPI",
+    desc: "Instant payment via UPI app or ID",
+    Icon: QrCode,
+  },
+  card: {
+    label: "Card",
+    desc: "Visa, Mastercard and RuPay test cards",
+    Icon: CreditCard,
+  },
+  bank: {
+    label: "Net banking",
+    desc: "Pay from major Indian demo banks",
+    Icon: Landmark,
+  },
+  cod: {
+    label: "Cash on delivery",
+    desc: "Available on orders under ₹5,000",
+    Icon: Banknote,
+  },
 };
+
 export default function Checkout() {
   const summary = useSelector(selectSummary);
   const now = useSelector(selectTimestamp);
@@ -32,12 +58,14 @@ export default function Checkout() {
   });
   const { busy, error, warn, submit } = useMockPayment();
   const errors = cardErrors(card, now);
+  const codAllowed = canUseCod(summary.due);
   const payment = {
-    upi: validUpi(upi) && methods.upi,
+    upi: validUpi(upi) && methods.upi.label,
     card: !Object.keys(errors).length && testCards[card.number],
     bank: banks.includes(bank) && bank,
-    cod: canUseCod(summary.due) && methods.cod,
+    cod: codAllowed && methods.cod.label,
   }[method];
+
   function pay() {
     if (!payment || !address || !canPay(summary.due) || busy) return;
     submit({
@@ -47,61 +75,113 @@ export default function Checkout() {
       card: method === "card" ? card : null,
     });
   }
+
   return (
     <>
-      <h1>Checkout</h1>
+      <div className="page-head">
+        <h1>Checkout</h1>
+        <span className="demo-badge">
+          <Info aria-hidden="true" /> Demo only · Use fictional details
+        </span>
+      </div>
       <div className="split">
-        <fieldset disabled={busy}>
+        <fieldset className="checkout-stack" disabled={busy}>
           <AddressSection address={address} choose={choose} />
           <section
             className="panel"
             role="radiogroup"
             aria-labelledby="payment-title"
           >
-            <h3 id="payment-title">Payment method</h3>
-            <p>Demo only. Use fictional details.</p>
-            {Object.entries(methods).map(([key, label]) => (
-              <div key={key} className="method">
-                <label>
-                  <input
-                    type="radio"
-                    name="method"
-                    checked={method === key}
-                    disabled={key === "cod" && !canUseCod(summary.due)}
-                    onChange={() => {
-                      select(key);
-                      warn("");
-                    }}
-                  />
-                  {label}
-                  {key === "cod" ? " (under ₹5,000)" : ""}
-                </label>
-                {method === key && key === "upi" && (
-                  <UpiPayment upi={upi} setUpi={setUpi} warn={warn} />
-                )}
-                {method === key && key === "card" && (
-                  <CardPayment card={card} setCard={setCard} errors={errors} />
-                )}
-                {method === key && key === "bank" && (
-                  <NetBanking bank={bank} setBank={setBank} />
-                )}
+            <div className="section-head">
+              <div className="section-head-title">
+                <span className="step-num" aria-hidden="true">
+                  2
+                </span>
+                <h3 id="payment-title">Payment method</h3>
               </div>
-            ))}
+            </div>
+            <div className="method-list">
+              {Object.entries(methods).map(([key, { label, desc, Icon }]) => {
+                const disabled = key === "cod" && !codAllowed;
+                const selected = method === key;
+                return (
+                  <div
+                    key={key}
+                    className={
+                      "method-card" +
+                      (selected ? " is-selected" : "") +
+                      (disabled ? " is-disabled" : "")
+                    }
+                  >
+                    <label className="method-header">
+                      <input
+                        type="radio"
+                        name="method"
+                        checked={selected}
+                        disabled={disabled}
+                        onChange={() => {
+                          select(key);
+                          warn("");
+                        }}
+                      />
+                      <span className="method-icon" aria-hidden="true">
+                        <Icon />
+                      </span>
+                      <span className="method-info">
+                        <span className="method-title">{label}</span>
+                        <span className="method-sub">{desc}</span>
+                      </span>
+                      {disabled && (
+                        <span className="unavailable-chip">Unavailable</span>
+                      )}
+                    </label>
+                    {selected && key !== "cod" && (
+                      <div className="method-body">
+                        {key === "upi" && (
+                          <UpiPayment upi={upi} setUpi={setUpi} warn={warn} />
+                        )}
+                        {key === "card" && (
+                          <CardPayment
+                            card={card}
+                            setCard={setCard}
+                            errors={errors}
+                          />
+                        )}
+                        {key === "bank" && (
+                          <NetBanking bank={bank} setBank={setBank} />
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </section>
         </fieldset>
         <Summary summary={summary}>
           <div className="pay" aria-live="polite">
-            <div role="alert">{error}</div>
-            <button
-              className="primary"
-              disabled={!canPay(summary.due) || !address || !payment || busy}
-              onClick={pay}
-            >
-              {busy
-                ? "Processing…"
-                : (method === "cod" ? "Place order · " : "Pay ") +
-                  money(summary.due)}
-            </button>
+            {error && (
+              <div className="alert-banner" role="alert">
+                <AlertCircle aria-hidden="true" />
+                <span>{error}</span>
+              </div>
+            )}
+            <div className="pay-row">
+              <div className="pay-mobile-meta">
+                <small>Amount payable</small>
+                <strong>{money(summary.due)}</strong>
+              </div>
+              <button
+                className="primary"
+                disabled={!canPay(summary.due) || !address || !payment || busy}
+                onClick={pay}
+              >
+                {busy
+                  ? "Processing…"
+                  : (method === "cod" ? "Place order · " : "Pay ") +
+                    money(summary.due)}
+              </button>
+            </div>
           </div>
         </Summary>
       </div>

@@ -2,58 +2,64 @@ import { selectWishlistIds } from "../features/shopping/shoppingSelectors";
 import { actions } from "../features/shopping/shoppingSlice";
 import { useNavigate, useSearchParams } from "react-router";
 import { useState, useRef } from "react";
-import {
-  Heart,
-  Search,
-  Plus,
-  X,
-  ArrowRight,
-  ArrowLeft,
-  ChevronDown,
-} from "lucide-react";
+import { Heart, Search, Plus, X, ArrowRight, ArrowLeft } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
 import { products, switches } from "../domain/products";
 import { money } from "../money";
 import Board from "../Board";
 import { Empty } from "../components/Shared";
+
 const featured = products.slice(0, 3);
+
 function Hero({ choose }) {
   const [slide, feature] = useState(0);
-
+  const [moved, markMoved] = useState(false);
   const hero = featured[slide];
+  function go(next) {
+    markMoved(true);
+    feature((next + featured.length) % featured.length);
+  }
   return (
-    <section className="hero">
+    <section className="hero" aria-label="Featured models">
       <div className="wrap">
-        <div className="copy">
-          <small>
-            <em /> KEYFORM SERIES &nbsp; / &nbsp; 0{slide + 1}
+        <div className={"copy" + (moved ? " is-animating" : "")} key={hero.id}>
+          <small className="eyebrow">
+            <em aria-hidden="true" /> KEYFORM SERIES / 0{slide + 1}
           </small>
           <h1 aria-live="polite">
             {hero.name}
             <span>.</span>
           </h1>
           <p>{hero.size}% layout. Hot-swappable. Built for feel.</p>
+          <div className="hero-specs" aria-label="Specifications">
+            <span className="spec-chip">{hero.finish}</span>
+            <span className="spec-chip tabular">{hero.size}%</span>
+            <span className="spec-chip tabular">{money(hero.price)}</span>
+          </div>
           <button className="primary" onClick={() => choose(hero)}>
             Shop {hero.name} <ArrowRight />
           </button>
         </div>
-        <div className="art">
+        <div
+          className={"art" + (moved ? " is-animating" : "")}
+          key={"art-" + hero.id}
+        >
           <Board p={hero} />
         </div>
         <div className="controls">
-          <button
-            aria-label="Previous model"
-            onClick={() =>
-              feature((slide + featured.length - 1) % featured.length)
-            }
-          >
+          <div className="hero-dots" aria-hidden="true">
+            {featured.map((item, index) => (
+              <span
+                key={item.id}
+                className={index === slide ? "active" : undefined}
+              />
+            ))}
+          </div>
+          <button aria-label="Previous model" onClick={() => go(slide - 1)}>
             <ArrowLeft />
           </button>
-          <small>0{slide + 1} / 03</small>
-          <button
-            aria-label="Next model"
-            onClick={() => feature((slide + 1) % featured.length)}
-          >
+          <small className="tabular">0{slide + 1} / 03</small>
+          <button aria-label="Next model" onClick={() => go(slide + 1)}>
             <ArrowRight />
           </button>
         </div>
@@ -61,11 +67,12 @@ function Hero({ choose }) {
     </section>
   );
 }
+
 function ProductCard({ p, choose }) {
   const dispatch = useDispatch();
   const saved = useSelector((state) => selectWishlistIds(state).includes(p.id));
   return (
-    <article key={p.id}>
+    <article className="card" key={p.id}>
       <div className="photo">
         <button
           className="preview"
@@ -74,7 +81,7 @@ function ProductCard({ p, choose }) {
         >
           <Board p={p} />
         </button>
-        <small>−{p.off}%</small>
+        <small className="discount-tag tabular">−{p.off}%</small>
         <button
           className="love"
           aria-label={"Save " + p.name}
@@ -84,31 +91,55 @@ function ProductCard({ p, choose }) {
           <Heart />
         </button>
       </div>
-      <div className="row details">
-        <div>
-          <small>KEYFORM / {p.finish}</small>
-          <h3>{p.name}</h3>
-          <strong>{money(p.price)}</strong> <del>{money(p.mrp)}</del>
+      <div className="details">
+        <div className="spec-line">
+          <span
+            className="swatch"
+            style={{ "--swatch": p.base, "--swatch-accent": p.accent }}
+            aria-hidden="true"
+          />
+          <small>{p.finish}</small>
+          <span className="spec-sep" aria-hidden="true">
+            /
+          </span>
+          <small className="tabular">{p.size}%</small>
         </div>
-        <button
-          className="square"
-          aria-label={"Add " + p.name}
-          onClick={() => choose(p)}
-        >
-          <Plus />
-        </button>
+        <div className="row card-footer">
+          <div className="card-meta">
+            <h3>{p.name}</h3>
+            <div className="price-line">
+              <strong className="price tabular">{money(p.price)}</strong>
+              <del className="mrp tabular">{money(p.mrp)}</del>
+            </div>
+          </div>
+          <button
+            className="square"
+            aria-label={"Add " + p.name}
+            onClick={() => choose(p)}
+          >
+            <Plus />
+          </button>
+        </div>
       </div>
     </article>
   );
 }
+
 function VariantDialog({ dialog, selected }) {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   return (
-    <dialog ref={dialog} aria-label="Choose switches">
+    <dialog
+      ref={dialog}
+      aria-label="Choose switches"
+      onClick={(e) => {
+        if (e.target === dialog.current) dialog.current.close();
+      }}
+    >
       <button
+        type="button"
         aria-label="Close"
-        className="close"
+        className="close icon-link"
         onClick={() => dialog.current.close()}
       >
         <X />
@@ -125,15 +156,39 @@ function VariantDialog({ dialog, selected }) {
                 variant: e.target.elements.variant.value,
               }),
             );
-
             dialog.current.close();
             navigate("/bag");
           }}
         >
-          <Board p={selected} />
-          <small>KEYFORM / {selected.finish}</small>
-          <h2>{selected.name}</h2>
-          <label>
+          <div className="dialog-stage">
+            <Board p={selected} />
+          </div>
+          <div className="spec-line">
+            <span
+              className="swatch"
+              style={{
+                "--swatch": selected.base,
+                "--swatch-accent": selected.accent,
+              }}
+              aria-hidden="true"
+            />
+            <small>{selected.finish}</small>
+            <span className="spec-sep" aria-hidden="true">
+              /
+            </span>
+            <small className="tabular">{selected.size}%</small>
+            <small className="discount-tag tabular">−{selected.off}%</small>
+          </div>
+          <div className="row dialog-head">
+            <h2>{selected.name}</h2>
+            <div className="price-line">
+              <strong className="price tabular">
+                {money(selected.price)}
+              </strong>
+              <del className="mrp tabular">{money(selected.mrp)}</del>
+            </div>
+          </div>
+          <label className="dialog-field">
             Switch type
             <select name="variant">
               {switches.map((s) => (
@@ -149,6 +204,7 @@ function VariantDialog({ dialog, selected }) {
     </dialog>
   );
 }
+
 export default function Catalog({ page }) {
   const likes = useSelector(selectWishlistIds);
   const [params, setParams] = useSearchParams();
@@ -195,51 +251,52 @@ export default function Catalog({ page }) {
     <>
       {page === "Shop" && <Hero choose={choose} />}
       <main id="keyboards">
-        <div className="row toolbar">
-          <Heading>
-            {page === "Shop" ? "Keyboards" : "Saved"}{" "}
-            <sup aria-live="polite">({list.length})</sup>
-          </Heading>
-          <label className="search">
-            <Search />
-            <input
-              id="search"
-              type="search"
-              placeholder="Search keyboards"
-              aria-label="Search keyboards"
-              value={query}
-              onChange={(e) => update("q", e.target.value)}
-            />
-          </label>
-          <label className="sort">
-            Sort by
-            <select
-              aria-label="Sort by"
-              value={sort}
-              onChange={(e) =>
-                update(
-                  "sort",
-                  Object.keys(sorts).find((k) => sorts[k] === e.target.value),
-                )
-              }
-            >
-              {["Featured", "Price ↑", "Price ↓", "Discount"].map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-            <ChevronDown />
-          </label>
-        </div>
-        <div className="filters">
-          {[0, 60, 65, 75, 80].map((n) => (
-            <button
-              key={n}
-              aria-pressed={size === n}
-              onClick={() => update("layout", n)}
-            >
-              {n ? n + "%" : "All layouts"}
-            </button>
-          ))}
+        <div className="catalog-head">
+          <div className="row toolbar">
+            <Heading>
+              {page === "Shop" ? "Keyboards" : "Saved"}{" "}
+              <sup aria-live="polite">({list.length})</sup>
+            </Heading>
+            <label className="search">
+              <Search aria-hidden="true" />
+              <input
+                id="search"
+                type="search"
+                placeholder="Search keyboards"
+                aria-label="Search keyboards"
+                value={query}
+                onChange={(e) => update("q", e.target.value)}
+              />
+            </label>
+            <label className="sort">
+              <span className="sort-label">Sort by</span>
+              <select
+                aria-label="Sort by"
+                value={sort}
+                onChange={(e) =>
+                  update(
+                    "sort",
+                    Object.keys(sorts).find((k) => sorts[k] === e.target.value),
+                  )
+                }
+              >
+                {["Featured", "Price ↑", "Price ↓", "Discount"].map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="filters" role="group" aria-label="Filter by layout">
+            {[0, 60, 65, 75, 80].map((n) => (
+              <button
+                key={n}
+                aria-pressed={size === n}
+                onClick={() => update("layout", n)}
+              >
+                {n ? n + "%" : "All layouts"}
+              </button>
+            ))}
+          </div>
         </div>
         {!list.length ? (
           <Empty

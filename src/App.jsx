@@ -31,19 +31,18 @@ function Receipt() {
 function ShoppingPage() {
   const { pathname } = useLocation();
   const hasItems = useSelector((state) => selectCartItems(state).length > 0);
-  const bag = pathname.replace(/\/$/, "").toLowerCase() === "/bag";
+  const cleanPath = pathname.replace(/\/$/, "").toLowerCase();
+  const bag = cleanPath === "/bag";
+  const checkout = cleanPath === "/checkout";
   const orderId = useSelector((state) => selectOrder(state)?.id);
   const [previousOrder] = useState(orderId);
   // Clearing the cart during completion must not trigger a competing bag redirect.
   if (!bag && !hasItems) {
-    const completed =
-      pathname.toLowerCase().replace(/\/$/, "") === "/checkout" &&
-      orderId &&
-      orderId !== previousOrder;
+    const completed = checkout && orderId && orderId !== previousOrder;
     return <Navigate replace to={completed ? "/success/" + orderId : "/bag"} />;
   }
   return (
-    <main>
+    <main className={checkout ? "checkout-main" : undefined}>
       <Link className="back" to={bag ? "/" : "/bag"}>
         <ArrowLeft />
         {bag ? "All keyboards" : "Back to bag"}
