@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router";
+import { useState, useRef } from "react";
 import {
   Heart,
   Search,
@@ -96,7 +97,8 @@ function ProductCard({ p, choose }) {
     </article>
   );
 }
-function VariantDialog({ dialog, selected, go }) {
+function VariantDialog({ dialog, selected }) {
+  const navigate = useNavigate();
   const dispatch = useDispatch();
   return (
     <dialog ref={dialog} aria-label="Choose switches">
@@ -121,7 +123,7 @@ function VariantDialog({ dialog, selected, go }) {
             );
 
             dialog.current.close();
-            go("Bag");
+            navigate("/bag");
           }}
         >
           <Board p={selected} />
@@ -143,18 +145,28 @@ function VariantDialog({ dialog, selected, go }) {
     </dialog>
   );
 }
-export default function Catalog({ go, page }) {
+export default function Catalog({ page }) {
   const likes = useSelector((s) => s.shopping.likes);
-  const [query, search] = useState(""),
-    [size, filter] = useState(0),
-    [sort, sortBy] = useState("Featured");
+  const [params, setParams] = useSearchParams();
+  const query = params.get("q") || "";
+  const layout = Number(params.get("layout"));
+  const size = [60, 65, 75, 80].includes(layout) ? layout : 0;
+  const sorts = {
+    "price-asc": "Price ↑",
+    "price-desc": "Price ↓",
+    discount: "Discount",
+  };
+  const sort = Object.hasOwn(sorts, params.get("sort"))
+    ? sorts[params.get("sort")]
+    : "Featured";
+  function update(key, value) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: key === "q" });
+  }
   const [selected, pick] = useState(null);
   const dialog = useRef(null);
-  const [loading, load] = useState(true);
-  useEffect(() => {
-    const timer = setTimeout(() => load(false), 350);
-    return () => clearTimeout(timer);
-  }, []);
   function choose(p) {
     pick(p);
     dialog.current.showModal();
@@ -191,7 +203,7 @@ export default function Catalog({ go, page }) {
               placeholder="Search keyboards"
               aria-label="Search keyboards"
               value={query}
-              onChange={(e) => search(e.target.value)}
+              onChange={(e) => update("q", e.target.value)}
             />
           </label>
           <label className="sort">
@@ -199,7 +211,12 @@ export default function Catalog({ go, page }) {
             <select
               aria-label="Sort by"
               value={sort}
-              onChange={(e) => sortBy(e.target.value)}
+              onChange={(e) =>
+                update(
+                  "sort",
+                  Object.keys(sorts).find((k) => sorts[k] === e.target.value),
+                )
+              }
             >
               {["Featured", "Price ↑", "Price ↓", "Discount"].map((s) => (
                 <option key={s}>{s}</option>
@@ -210,16 +227,17 @@ export default function Catalog({ go, page }) {
         </div>
         <div className="filters">
           {[0, 60, 65, 75, 80].map((n) => (
-            <button key={n} aria-pressed={size === n} onClick={() => filter(n)}>
+            <button
+              key={n}
+              aria-pressed={size === n}
+              onClick={() => update("layout", n)}
+            >
               {n ? n + "%" : "All layouts"}
             </button>
           ))}
         </div>
-        {loading ? (
-          <div className="panel">Loading keyboards…</div>
-        ) : !list.length ? (
+        {!list.length ? (
           <Empty
-            go={go}
             title={
               page === "Saved" && !likes.length
                 ? "No saved keyboards yet"
@@ -234,7 +252,7 @@ export default function Catalog({ go, page }) {
           </div>
         )}
       </main>
-      <VariantDialog dialog={dialog} selected={selected} go={go} />
+      <VariantDialog dialog={dialog} selected={selected} />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router";
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
@@ -8,12 +9,13 @@ function explain(o) {
     ? "Offer expired"
     : "Add " + money(o.shortfall) + " more to unlock";
 }
-export default function Coupons({ go }) {
+export default function Coupons() {
+  const navigate = useNavigate();
   const b = useSelector(selectSummary);
   const dispatch = useDispatch();
   function apply(code) {
     dispatch(actions.setCoupon(code));
-    go("Bag");
+    navigate("/bag", { replace: true });
   }
   const [error, warn] = useState("");
   return (

@@ -1,43 +1,30 @@
+import { Link } from "react-router";
 import { ShoppingBag, Heart, Search } from "lucide-react";
 import { useSelector } from "react-redux";
 import { selectCount } from "../store";
-export default function Header({ go }) {
+export default function Header() {
   const likes = useSelector((s) => s.shopping.likes);
   const count = useSelector(selectCount);
-  function browse() {
-    go("Shop");
-    requestAnimationFrame(() =>
-      document.querySelector("main")?.scrollIntoView({ behavior: "smooth" }),
-    );
-  }
   return (
     <header>
       <nav>
-        <button className="logo" onClick={() => go("Shop")}>
+        <Link className="logo" to="/">
           <i />
           KEYFORM
-        </button>
-        <button className="navlink" onClick={browse}>
+        </Link>
+        <Link className="navlink" to="/#keyboards">
           Keyboards
-        </button>
+        </Link>
         <div className="push" />
-        <button
-          aria-label="Search"
-          onClick={() => {
-            browse();
-            requestAnimationFrame(() =>
-              document.querySelector("#search")?.focus(),
-            );
-          }}
-        >
+        <Link aria-label="Search" to="/#search">
           <Search />
-        </button>
-        <button aria-label="Saved keyboards" onClick={() => go("Saved")}>
+        </Link>
+        <Link aria-label="Saved keyboards" to="/saved">
           <Heart fill={likes.length ? "currentColor" : "none"} />
-        </button>
-        <button className="bag" onClick={() => go("Bag")}>
+        </Link>
+        <Link className="bag" to="/bag">
           <ShoppingBag /> Bag <b>{count}</b>
-        </button>
+        </Link>
       </nav>
     </header>
   );

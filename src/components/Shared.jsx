@@ -1,12 +1,13 @@
+import { Link } from "react-router";
 import { ArrowRight } from "lucide-react";
 import { money } from "../money";
-export function Empty({ title, go }) {
+export function Empty({ title }) {
   return (
     <section className="panel narrow">
       <h3>{title}</h3>
-      <button onClick={() => go("Shop")}>
+      <Link to="/">
         Browse all keyboards <ArrowRight />
-      </button>
+      </Link>
     </section>
   );
 }

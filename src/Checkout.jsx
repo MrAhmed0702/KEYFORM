@@ -26,14 +26,14 @@ const tests = {
 };
 const digits = (s, n) => s.replace(/\D/g, "").slice(0, n);
 
-export default function Checkout({ go }) {
+export default function Checkout() {
   const b = useSelector(selectSummary);
   const dispatch = useDispatch();
   const finish = useCallback(
     (method) => {
-      if (dispatch(completeOrder(method, b.due))) go("Success");
+      dispatch(completeOrder(method, b.due));
     },
-    [dispatch, b.due, go],
+    [dispatch, b.due],
   );
   const [addresses, save] = useState([
     "Ahmed Mochi · 22 Hill Road, Bandra West, Mumbai 400050",

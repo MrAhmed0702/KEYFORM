@@ -1,4 +1,4 @@
-﻿* {
+* {
   box-sizing: border-box;
 }
 :root {
@@ -252,4 +252,25 @@ footer {
     animation: none !important;
     scroll-behavior: auto !important;
   }
+}
+a {
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 42px;
+  font-size: 15px;
+  font-weight: 600;
+  transition: 0.18s;
+}
+a:hover {
+  color: #bd3b00;
+}
+a.wide {
+  display: flex;
+}
+a.logo {
+  font-weight: 1000;
 }

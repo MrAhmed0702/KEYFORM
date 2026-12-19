@@ -1,4 +1,4 @@
-﻿import { chromium } from "playwright";
+import { chromium } from "playwright";
 const browser = await chromium.launch({ channel: "chrome" });
 const size = { width: 1366, height: 900 };
 const page = await browser.newPage({
@@ -7,7 +7,18 @@ const page = await browser.newPage({
 });
 const pause = (ms = 3000) => page.waitForTimeout(ms);
 const click = async (name) => {
-  const button = page.getByRole("button", { name, exact: true });
+  const button = page.getByRole(
+    [
+      "Keyboards",
+      "Bag 2",
+      "View coupons",
+      "Checkout",
+      "Continue shopping",
+    ].includes(name)
+      ? "link"
+      : "button",
+    { name, exact: true },
+  );
   await button.hover();
   await pause(500);
   await button.click();

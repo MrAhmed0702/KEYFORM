@@ -1,7 +1,8 @@
+import { Link } from "react-router";
 import { Check, ArrowRight } from "lucide-react";
 import { useSelector } from "react-redux";
 import { money } from "../money";
-export default function Success({ go }) {
+export default function Success() {
   const order = useSelector((s) => s.shopping.order);
   return (
     <div className="narrow panel">
@@ -25,9 +26,9 @@ export default function Success({ go }) {
           dateStyle: "long",
         })}
       </p>
-      <button className="primary" onClick={() => go("Shop")}>
+      <Link className="primary" to="/">
         Continue shopping <ArrowRight />
-      </button>
+      </Link>
     </div>
   );
 }

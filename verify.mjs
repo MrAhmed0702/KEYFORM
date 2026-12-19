@@ -10,7 +10,20 @@ try {
     page.setDefaultTimeout(4000);
     page.on("pageerror", (e) => errors.push(e.message));
     const click = (name) =>
-      page.getByRole("button", { name, exact: true }).click();
+      page
+        .getByRole(
+          [
+            "Keyboards",
+            "Bag 2",
+            "View coupons",
+            "Checkout",
+            "Continue shopping",
+          ].includes(name)
+            ? "link"
+            : "button",
+          { name, exact: true },
+        )
+        .click();
     const snap = async (name) => {
       if (name === "catalogue")
         await page
@@ -42,7 +55,8 @@ try {
     await click("Add to bag · ₹4,499");
     await click("Increase");
     await page.reload();
-    await click("Bag 2");
+    await page.getByRole("heading", { name: "Shopping bag" }).waitFor();
+    assert(page.url().endsWith("/bag"));
     await click("View coupons");
     await snap("coupons");
     await click("Save ₹900");
@@ -74,8 +88,21 @@ try {
     await click("Pay ₹8,098");
     await page.getByText("Order confirmed.").waitFor();
     await snap("success");
+    await page.reload();
+    await page.getByText("Order confirmed.").waitFor();
     await click("Continue shopping");
-    await page.getByRole("button", { name: "Bag 0" }).waitFor();
+    await page.getByRole("link", { name: "Bag 0" }).waitFor();
+    await page.getByRole("button", { name: "75%", exact: true }).click();
+    await page.reload();
+    await page.getByRole("button", { name: "75%", pressed: true }).waitFor();
+    await page.getByRole("link", { name: "Saved keyboards" }).click();
+    await page.waitForURL("**/saved");
+    await page.goBack();
+    await page.getByRole("button", { name: "75%", pressed: true }).waitFor();
+    await page.goForward();
+    await page.waitForURL("**/saved");
+    await page.goto("http://127.0.0.1:5173/checkout");
+    await page.getByText("Your bag is empty").waitFor();
     await page.close();
     assert.deepEqual(errors, []);
     console.log(width, "passed");

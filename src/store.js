@@ -113,14 +113,19 @@ export const selectSummary = createSelector(
 export const completeOrder = (method, due) => (dispatch, getState) => {
   const id = nanoid(8).toUpperCase();
   dispatch(actions.completed({ method, due, id, date: Date.now() }));
-  return getState().shopping.order?.id === id;
+  return getState().shopping.order?.id === id ? id : false;
 };
 
 export function makeStore() {
   const store = configureStore({
     reducer: { shopping: shoppingReducer },
     preloadedState: {
-      shopping: { ...initialShopping, ...read(), now: Date.now() },
+      shopping: {
+        ...initialShopping,
+        ...read(),
+        order: readReceipt(),
+        now: Date.now(),
+      },
     },
   });
   let previous = store.getState().shopping;
@@ -132,6 +137,7 @@ export function makeStore() {
       previous.code !== next.code
     )
       persist(next);
+    if (next.order !== previous.order) saveReceipt(next.order);
     previous = next;
   });
   return store;
@@ -156,4 +162,40 @@ export function watchExpiry(store) {
     document.removeEventListener("visibilitychange", refresh);
     window.removeEventListener("pageshow", refresh);
   };
+}
+function saveReceipt(order) {
+  try {
+    sessionStorage.setItem("keyform-receipt", JSON.stringify(order));
+  } catch {
+    /* Session recovery is optional. */
+  }
+}
+function readReceipt() {
+  try {
+    const order = JSON.parse(sessionStorage.getItem("keyform-receipt"));
+    if (
+      !order ||
+      typeof order.id !== "string" ||
+      typeof order.method !== "string" ||
+      !canPay(order.due) ||
+      !Number.isFinite(order.date) ||
+      !Array.isArray(order.items) ||
+      !order.items.length
+    )
+      return null;
+    if (
+      order.items.every(
+        (i) =>
+          typeof i.name === "string" &&
+          typeof i.variant === "string" &&
+          Number.isSafeInteger(i.id) &&
+          Number.isSafeInteger(i.qty) &&
+          i.qty > 0,
+      )
+    )
+      return order;
+  } catch {
+    /* Invalid or inaccessible session data. */
+  }
+  return null;
 }

@@ -45,7 +45,7 @@ it("expires offers even with unchanged items and memoizes across saved toggles",
 it("completes only once and keeps saved items", () => {
   const { dispatch, getState } = setup();
   dispatch(actions.toggleSaved(0));
-  expect(dispatch(completeOrder("UPI", 4499))).toBe(true);
+  expect(dispatch(completeOrder("UPI", 4499))).toBeTruthy();
   const order = getState().shopping.order;
   expect(dispatch(completeOrder("UPI", 4499))).toBe(false);
   expect(getState().shopping.order).toEqual(order);

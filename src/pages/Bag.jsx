@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { X, Trash2, Tag, ArrowRight } from "lucide-react";
 import { useSelector, useDispatch } from "react-redux";
 import { actions, selectSummary } from "../store";
@@ -61,7 +62,7 @@ function CartItem({ i }) {
     </div>
   );
 }
-export default function Bag({ go }) {
+export default function Bag() {
   const dispatch = useDispatch();
   const items = useSelector((s) => s.shopping.items);
   const b = useSelector(selectSummary);
@@ -70,16 +71,16 @@ export default function Bag({ go }) {
     <>
       <h2>Shopping bag</h2>
       {!items.length ? (
-        <Empty title="Your bag is empty" go={go} />
+        <Empty title="Your bag is empty" />
       ) : (
         <div className="split">
           <div>
             {items.map((i) => (
               <CartItem key={i.id + i.variant} i={i} />
             ))}
-            <button className="panel wide" onClick={() => go("Coupons")}>
+            <Link className="panel wide" to="/coupons">
               <Tag /> View coupons <ArrowRight />
-            </button>
+            </Link>
             {b.coupon && (
               <button onClick={() => dispatch(actions.setCoupon(null))}>
                 Remove {code} <X />
@@ -87,9 +88,9 @@ export default function Bag({ go }) {
             )}
           </div>
           <Summary b={b}>
-            <button className="primary" onClick={() => go("Checkout")}>
+            <Link className="primary" to="/checkout">
               Checkout <ArrowRight />
-            </button>
+            </Link>
           </Summary>
         </div>
       )}
