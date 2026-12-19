@@ -23,7 +23,10 @@ export default function Header() {
           <Heart fill={likes.length ? "currentColor" : "none"} />
         </Link>
         <Link className="bag" to="/bag">
-          <ShoppingBag /> Bag <b>{count}</b>
+          <ShoppingBag /> Bag{" "}
+          <b aria-live="polite" aria-atomic="true">
+            {count}
+          </b>
         </Link>
       </nav>
     </header>

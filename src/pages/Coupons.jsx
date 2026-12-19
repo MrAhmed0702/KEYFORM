@@ -4,14 +4,14 @@ import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { actions, selectSummary } from "../store";
 import { money } from "../money";
-function explain(o) {
-  return o.reason === "expired"
+function explain(offer) {
+  return offer.reason === "expired"
     ? "Offer expired"
-    : "Add " + money(o.shortfall) + " more to unlock";
+    : "Add " + money(offer.shortfall) + " more to unlock";
 }
 export default function Coupons() {
   const navigate = useNavigate();
-  const b = useSelector(selectSummary);
+  const summary = useSelector(selectSummary);
   const dispatch = useDispatch();
   function apply(code) {
     dispatch(actions.setCoupon(code));
@@ -20,19 +20,19 @@ export default function Coupons() {
   const [error, warn] = useState("");
   return (
     <div className="narrow">
-      <h2>Coupons</h2>
+      <h1>Coupons</h1>
       <form
         className="row"
         onSubmit={(e) => {
           e.preventDefault();
-          const o = b.deals.find(
+          const offer = summary.deals.find(
             (d) => d.code === e.target.elements.code.value.trim().toUpperCase(),
           );
-          if (o && !o.reason) apply(o.code);
+          if (offer && !offer.reason) apply(offer.code);
           else
             warn(
-              o
-                ? explain(o)
+              offer
+                ? explain(offer)
                 : "Unknown code. Check the spelling and try again.",
             );
         }}
@@ -40,42 +40,54 @@ export default function Coupons() {
         <input
           aria-label="Coupon code"
           name="code"
+          aria-invalid={!!error}
+          aria-describedby="coupon-error"
           placeholder="Enter code"
           required
           onChange={() => warn("")}
         />
         <button className="primary">Apply</button>
       </form>
-      <p role="alert">{error}</p>
+      <p id="coupon-error" role="alert">
+        {error}
+      </p>
       {[false, true].map((locked) => (
         <section key={String(locked)}>
           <h3>{locked ? "Unavailable" : "Available"}</h3>
-          {b.deals
-            .filter((o) => !!o.reason === locked)
-            .map((o) => (
-              <div className="panel" key={o.code}>
+          {!summary.deals.some((offer) => !!offer.reason === locked) && (
+            <p>
+              {locked
+                ? "All offers unlocked."
+                : "No eligible offers for this bag."}
+            </p>
+          )}
+          {summary.deals
+            .filter((offer) => !!offer.reason === locked)
+            .map((offer) => (
+              <div className="panel" key={offer.code}>
                 <div className="row">
                   <b>
-                    {o.code} {o === b.deals[0] && !locked && "· Best offer"}
+                    {offer.code}{" "}
+                    {offer === summary.deals[0] && !locked && "· Best offer"}
                   </b>
                   {!locked && (
-                    <button onClick={() => apply(o.code)}>
-                      Save {money(o.saving)} <ArrowRight />
+                    <button onClick={() => apply(offer.code)}>
+                      Save {money(offer.saving)} <ArrowRight />
                     </button>
                   )}
                 </div>
                 <p>
-                  {o.title} —{" "}
-                  {o.percent
-                    ? o.percent + "% off up to " + money(o.cap)
-                    : money(o.cap) + " off"}
+                  {offer.title} —{" "}
+                  {offer.percent
+                    ? offer.percent + "% off up to " + money(offer.cap)
+                    : money(offer.cap) + " off"}
                 </p>
-                Minimum {money(o.min)} · Expires{" "}
-                {new Date(o.expires).toLocaleDateString("en-GB", {
+                Minimum {money(offer.min)} · Expires{" "}
+                {new Date(offer.expires).toLocaleDateString("en-GB", {
                   dateStyle: "medium",
                   timeZone: "Asia/Kolkata",
                 })}
-                {locked && <p>{explain(o)}</p>}
+                {locked && <p>{explain(offer)}</p>}
               </div>
             ))}
         </section>

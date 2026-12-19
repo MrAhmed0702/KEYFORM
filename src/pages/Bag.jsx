@@ -6,33 +6,34 @@ import { byId, switches } from "../domain/products";
 import { money } from "../money";
 import Board from "../Board";
 import { Empty, Summary } from "../components/Shared";
-function CartItem({ i }) {
+function CartItem({ item }) {
   const dispatch = useDispatch();
-  const p = byId[i.id];
+  const product = byId[item.id];
+  const label = product.name + ", " + item.variant;
   function change(qty) {
-    dispatch(actions.edit({ line: i, qty }));
+    dispatch(actions.edit({ line: item, qty }));
   }
 
   return (
-    <div className="line panel" key={i.id + i.variant}>
-      <Board p={p} />
+    <div className="line panel">
+      <Board p={product} />
       <div>
         <div className="row">
-          <h3>{p.name}</h3>
+          <h3>{product.name}</h3>
           <button
-            aria-label={"Remove " + p.name}
-            onClick={() => dispatch(actions.remove(i))}
+            aria-label={"Remove " + label}
+            onClick={() => dispatch(actions.remove(item))}
           >
             <Trash2 />
           </button>
         </div>
         <select
-          aria-label={"Switch for " + p.name}
-          value={i.variant}
+          aria-label={"Switch for " + label}
+          value={item.variant}
           onChange={(e) =>
             dispatch(
               actions.edit({
-                line: i,
+                line: item,
                 variant: e.target.value,
               }),
             )
@@ -45,18 +46,21 @@ function CartItem({ i }) {
         <div className="row">
           <div className="step">
             <button
-              aria-label="Decrease"
-              disabled={i.qty === 1}
-              onClick={() => change(i.qty - 1)}
+              aria-label={"Decrease " + label}
+              disabled={item.qty === 1}
+              onClick={() => change(item.qty - 1)}
             >
               −
             </button>
-            {i.qty}
-            <button aria-label="Increase" onClick={() => change(i.qty + 1)}>
+            {item.qty}
+            <button
+              aria-label={"Increase " + label}
+              onClick={() => change(item.qty + 1)}
+            >
               +
             </button>
           </div>
-          <strong>{money(p.price * i.qty)}</strong>
+          <strong>{money(product.price * item.qty)}</strong>
         </div>
       </div>
     </div>
@@ -65,29 +69,29 @@ function CartItem({ i }) {
 export default function Bag() {
   const dispatch = useDispatch();
   const items = useSelector((s) => s.shopping.items);
-  const b = useSelector(selectSummary);
-  const code = b.coupon?.code;
+  const summary = useSelector(selectSummary);
+  const code = summary.coupon?.code;
   return (
     <>
-      <h2>Shopping bag</h2>
+      <h1>Shopping bag</h1>
       {!items.length ? (
         <Empty title="Your bag is empty" />
       ) : (
         <div className="split">
           <div>
-            {items.map((i) => (
-              <CartItem key={i.id + i.variant} i={i} />
+            {items.map((item) => (
+              <CartItem key={item.id + item.variant} item={item} />
             ))}
             <Link className="panel wide" to="/coupons">
               <Tag /> View coupons <ArrowRight />
             </Link>
-            {b.coupon && (
+            {summary.coupon && (
               <button onClick={() => dispatch(actions.setCoupon(null))}>
                 Remove {code} <X />
               </button>
             )}
           </div>
-          <Summary b={b}>
+          <Summary summary={summary}>
             <Link className="primary" to="/checkout">
               Checkout <ArrowRight />
             </Link>

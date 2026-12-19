@@ -7,7 +7,7 @@ export default function Success() {
   return (
     <div className="narrow panel">
       <Check className="success" />
-      <h2>Order confirmed.</h2>
+      <h1>Order confirmed.</h1>
       <p>
         #{order.id} · {new Date(order.date).toLocaleString("en-IN")}
       </p>

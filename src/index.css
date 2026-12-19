@@ -68,7 +68,7 @@ button:disabled {
   outline: 3px solid #1474d2;
   outline-offset: 3px;
 }
-svg:not(.board) {
+svg:not(.board, .success) {
   width: 21px;
   height: 21px;
   stroke-width: 1.8;
@@ -79,6 +79,7 @@ h3,
 .logo {
   letter-spacing: -0.055em;
 }
+main h1,
 h2 {
   font-size: clamp(32px, 3vw, 46px);
 }
@@ -104,7 +105,8 @@ sup {
   vertical-align: middle;
   font-size: 15px;
 }
-span {
+.hero span,
+footer span {
   color: var(--orange);
 }
 input:not([type="radio"]),
@@ -191,6 +193,7 @@ nav {
   gap: 9px;
 }
 .bag b {
+  text-align: center;
   background: var(--orange);
   color: #111;
   border-radius: 50%;
@@ -273,4 +276,21 @@ a.wide {
 }
 a.logo {
   font-weight: 1000;
+}
+html {
+  scroll-padding-bottom: 54px;
+}
+nav a[aria-label] {
+  min-width: 26px;
+}
+a.primary,
+a.back {
+  display: flex;
+  width: fit-content;
+}
+aside a.primary {
+  width: 100%;
+}
+main :is(h1, h2)[tabindex="-1"]:focus {
+  outline: none;
 }

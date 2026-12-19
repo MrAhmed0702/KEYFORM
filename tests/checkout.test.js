@@ -3,7 +3,7 @@ import {
   currentExpiry,
   validUpi,
   cardErrors,
-  tests,
+  testCards,
 } from "../src/domain/validation";
 const now = Date.parse("2026-12-31T23:59:59.999+05:30");
 it("validates expiry through the final millisecond in India", () => {
@@ -12,7 +12,7 @@ it("validates expiry through the final millisecond in India", () => {
     expect(currentExpiry(value, now + 1)).toBe(false);
 });
 it("accepts all demo brands and identifies field errors", () => {
-  for (const number of Object.keys(tests))
+  for (const number of Object.keys(testCards))
     expect(
       cardErrors({ name: "आशा", cvv: "123", number, expiry: "09/29" }, now),
     ).toEqual({});

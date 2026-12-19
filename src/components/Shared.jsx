@@ -11,15 +11,15 @@ export function Empty({ title }) {
     </section>
   );
 }
-export function Summary({ b, children }) {
+export function Summary({ summary, children }) {
   return (
     <aside className="panel">
       <h3>Order summary</h3>
       {Object.entries({
-        "Total MRP": b.mrp,
-        "Product discount": b.total - b.mrp,
-        ["Coupon " + (b.coupon?.code || "")]: -b.saving,
-        Delivery: b.shipping,
+        "Total MRP": summary.mrp,
+        "Product discount": summary.total - summary.mrp,
+        ["Coupon " + (summary.coupon?.code || "")]: -summary.saving,
+        Delivery: summary.shipping,
       }).map(([key, value]) => (
         <p className="row" key={key}>
           {key}
@@ -27,12 +27,12 @@ export function Summary({ b, children }) {
         </p>
       ))}
       <p>
-        {b.shipping
-          ? "Add " + money(b.shortfall) + " more for free delivery"
+        {summary.shipping
+          ? "Add " + money(summary.shortfall) + " more for free delivery"
           : "Free delivery unlocked"}
       </p>
       <h3 className="row">
-        Total <strong>{money(b.due)}</strong>
+        Total <strong>{money(summary.due)}</strong>
       </h3>
       {children}
     </aside>

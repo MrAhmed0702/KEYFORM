@@ -4,7 +4,7 @@ import { selectSummary } from "./store";
 import { Summary } from "./components/Shared";
 import { canPay, canUseCod } from "./domain/pricing";
 import { money } from "./money";
-import { banks, tests, validUpi, cardErrors } from "./domain/validation";
+import { banks, testCards, validUpi, cardErrors } from "./domain/validation";
 import { useMockPayment } from "./checkout/useMockPayment";
 import { AddressSection, defaultAddress } from "./checkout/AddressSection";
 import { CardPayment, UpiPayment, NetBanking } from "./checkout/PaymentFields";
@@ -15,7 +15,7 @@ const methods = {
   cod: "Cash on delivery",
 };
 export default function Checkout() {
-  const b = useSelector(selectSummary);
+  const summary = useSelector(selectSummary);
   const now = useSelector((s) => s.shopping.now);
   const [address, choose] = useState(defaultAddress);
   const [method, select] = useState("upi");
@@ -31,22 +31,22 @@ export default function Checkout() {
   const errors = cardErrors(card, now);
   const payment = {
     upi: validUpi(upi) && methods.upi,
-    card: !Object.keys(errors).length && tests[card.number],
+    card: !Object.keys(errors).length && testCards[card.number],
     bank: banks.includes(bank) && bank,
-    cod: canUseCod(b.due) && methods.cod,
+    cod: canUseCod(summary.due) && methods.cod,
   }[method];
   function pay() {
-    if (!payment || !address || !canPay(b.due) || busy) return;
+    if (!payment || !address || !canPay(summary.due) || busy) return;
     submit({
       method: payment,
-      due: b.due,
+      due: summary.due,
       declined: method === "upi" && upi.toLowerCase() === "fail@upi",
       card: method === "card" ? card : null,
     });
   }
   return (
     <>
-      <h2>Checkout</h2>
+      <h1>Checkout</h1>
       <div className="split">
         <fieldset disabled={busy}>
           <AddressSection address={address} choose={choose} />
@@ -64,7 +64,7 @@ export default function Checkout() {
                     type="radio"
                     name="method"
                     checked={method === key}
-                    disabled={key === "cod" && !canUseCod(b.due)}
+                    disabled={key === "cod" && !canUseCod(summary.due)}
                     onChange={() => {
                       select(key);
                       warn("");
@@ -86,17 +86,18 @@ export default function Checkout() {
             ))}
           </section>
         </fieldset>
-        <Summary b={b}>
+        <Summary summary={summary}>
           <div className="pay" aria-live="polite">
             <div role="alert">{error}</div>
             <button
               className="primary"
-              disabled={!canPay(b.due) || !address || !payment || busy}
+              disabled={!canPay(summary.due) || !address || !payment || busy}
               onClick={pay}
             >
               {busy
                 ? "Processing…"
-                : (method === "cod" ? "Place order · " : "Pay ") + money(b.due)}
+                : (method === "cod" ? "Place order · " : "Pay ") +
+                  money(summary.due)}
             </button>
           </div>
         </Summary>

@@ -1,4 +1,4 @@
-import { lazy, useState, Suspense, useEffect } from "react";
+import { lazy, useState, Suspense, useEffect, useRef } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -27,13 +27,15 @@ function Receipt() {
 function ShoppingPage() {
   const { pathname } = useLocation();
   const hasItems = useSelector((s) => s.shopping.items.length > 0);
-  const bag = pathname === "/bag";
+  const bag = pathname.replace(/\/$/, "").toLowerCase() === "/bag";
   const orderId = useSelector((s) => s.shopping.order?.id);
   const [previousOrder] = useState(orderId);
   // Clearing the cart during completion must not trigger a competing bag redirect.
   if (!bag && !hasItems) {
     const completed =
-      pathname === "/checkout" && orderId && orderId !== previousOrder;
+      pathname.toLowerCase().replace(/\/$/, "") === "/checkout" &&
+      orderId &&
+      orderId !== previousOrder;
     return <Navigate replace to={completed ? "/success/" + orderId : "/bag"} />;
   }
   return (
@@ -47,19 +49,24 @@ function ShoppingPage() {
   );
 }
 function Screens() {
+  const previousPath = useRef(null);
   const { pathname, hash } = useLocation();
   useEffect(() => {
+    if (previousPath.current === pathname && !hash) return;
+    previousPath.current = pathname;
     const main = document.querySelector("main");
     if (!main) return;
     const target =
       hash === "#search"
         ? document.getElementById("search")
         : main.querySelector("h1,h2");
-    if (target) {
+    document.title =
+      (main.querySelector("h1,h2")?.textContent || "Keyboards") + " | KEYFORM";
+    if (target && (pathname !== "/" || hash)) {
       target.tabIndex = hash === "#search" ? 0 : -1;
       target.focus({ preventScroll: true });
     }
-    if (hash)
+    if (hash === "#search" || hash === "#keyboards")
       main.scrollIntoView({
         behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
           ? "instant"
@@ -88,7 +95,7 @@ function Screens() {
         path="*"
         element={
           <main>
-            <h2>Page not found</h2>
+            <h1>Page not found</h1>
             <Link to="/">Browse all keyboards</Link>
           </main>
         }

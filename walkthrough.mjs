@@ -8,13 +8,9 @@ const page = await browser.newPage({
 const pause = (ms = 3000) => page.waitForTimeout(ms);
 const click = async (name) => {
   const button = page.getByRole(
-    [
-      "Keyboards",
-      "Bag 2",
-      "View coupons",
-      "Checkout",
-      "Continue shopping",
-    ].includes(name)
+    ["Keyboards", "View coupons", "Checkout", "Continue shopping"].includes(
+      name,
+    )
       ? "link"
       : "button",
     { name, exact: true },
@@ -36,7 +32,7 @@ try {
   await page.locator("dialog select").selectOption("Tactile Brown");
   await pause();
   await click("Add to bag · ₹4,499");
-  await click("Increase");
+  await click("Increase Axis 75, Tactile Brown");
   await click("View coupons");
   await page
     .getByLabel("Coupon code")

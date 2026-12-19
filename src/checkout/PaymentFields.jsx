@@ -1,4 +1,4 @@
-import { banks, tests, validUpi as checkUpi } from "../domain/validation";
+import { banks, testCards, validUpi as checkUpi } from "../domain/validation";
 const digits = (s, n) => s.replace(/\D/g, "").slice(0, n);
 function feedback(field, errors) {
   return {
@@ -49,7 +49,7 @@ export function CardPayment({ card, setCard, errors: allErrors }) {
   const errors = Object.fromEntries(
     Object.entries(allErrors).filter(([key]) => card[key]),
   );
-  const brand = tests[number];
+  const brand = testCards[number];
   function change(key, value) {
     setCard({ ...card, [key]: value });
   }
@@ -59,7 +59,7 @@ export function CardPayment({ card, setCard, errors: allErrors }) {
         Choose a test number. Use a future expiry and any three test digits.
       </p>
       <div className="filters">
-        {Object.entries(tests).map(([num, type]) => (
+        {Object.entries(testCards).map(([num, type]) => (
           <button key={type} onClick={() => change("number", num)}>
             {type}
           </button>

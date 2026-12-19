@@ -10,7 +10,7 @@ export const banks = [
   "Union Bank of India",
   "Yes Bank",
 ];
-export const tests = {
+export const testCards = {
   4111111111111111: "Visa",
   5555555555554444: "Mastercard",
   6070000000000000: "RuPay",
@@ -24,7 +24,7 @@ export function currentExpiry(expiry, now) {
 }
 export function cardErrors({ number, expiry, cvv, name }, now) {
   const errors = {};
-  if (!/^\d{16}$/.test(number) || !tests[number])
+  if (!/^\d{16}$/.test(number) || !testCards[number])
     errors.number = "Select one of the test cards above.";
   if (!currentExpiry(expiry, now))
     errors.expiry = "Enter a valid, unexpired month and year.";

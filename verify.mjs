@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
 const errors = [];
 try {
-  for (const width of [1440, 360]) {
+  for (const width of [1440, 360, 390, 768, 1024]) {
     const page = await browser.newPage({
       viewport: { width, height: width === 360 ? 800 : 960 },
     });
@@ -14,7 +14,7 @@ try {
         .getByRole(
           [
             "Keyboards",
-            "Bag 2",
+
             "View coupons",
             "Checkout",
             "Continue shopping",
@@ -25,6 +25,19 @@ try {
         )
         .click();
     const snap = async (name) => {
+      await page
+        .getByRole("heading", {
+          name: {
+            catalogue: "Axis 75.",
+            bag: "Shopping bag",
+            checkout: "Checkout",
+            coupons: "Coupons",
+            success: "Order confirmed.",
+          }[name],
+          exact: true,
+        })
+        .first()
+        .waitFor();
       if (name === "catalogue")
         await page
           .getByRole("button", { name: "Add Axis 75", exact: true })
@@ -40,7 +53,11 @@ try {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       );
-      if (!process.argv.includes("--screenshots")) return;
+      if (
+        ![360, 1440].includes(width) ||
+        !process.argv.includes("--screenshots")
+      )
+        return;
       const original = page.viewportSize();
       const height = await page.evaluate(
         () => document.documentElement.scrollHeight,
@@ -51,9 +68,37 @@ try {
     };
     await page.goto("http://127.0.0.1:5173/");
     await snap("catalogue");
+    if (width === 1440) {
+      console.log(
+        "Rendered keyboard SVG nodes:",
+        await page.locator("svg.board *").count(),
+      );
+      await page.getByRole("link", { name: "Search", exact: true }).click();
+      const search = page.getByRole("searchbox");
+      await search.fill("missing");
+      await page.getByText("No matching keyboards").waitFor();
+      await search.fill("");
+      await page.getByRole("article").first().waitFor();
+      await page.getByLabel("Sort by").selectOption("Price ↑");
+      await page.getByRole("article").first().getByText("Lite 60").waitFor();
+      await page.getByLabel("Sort by").selectOption("Featured");
+      await page.getByRole("article").first().getByText("Axis 75").waitFor();
+      await click("Save Axis 75");
+      await page.reload();
+      await page
+        .getByRole("button", { name: "Save Axis 75", pressed: true })
+        .waitFor();
+      await click("Save Axis 75");
+    }
+    const shop = page.getByRole("button", { name: "Shop Axis 75" });
+    await shop.focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("dialog").waitFor();
+    await page.keyboard.press("Escape");
+    assert(await shop.evaluate((el) => el === document.activeElement));
     await click("Shop Axis 75");
     await click("Add to bag · ₹4,499");
-    await click("Increase");
+    await click("Increase Axis 75, Linear Red");
     await page.reload();
     await page.getByRole("heading", { name: "Shopping bag" }).waitFor();
     assert(page.url().endsWith("/bag"));
@@ -153,6 +198,39 @@ try {
           ),
         );
       }
+    }
+    if (width === 360) {
+      await page.evaluate(() =>
+        localStorage.setItem(
+          "keyform",
+          JSON.stringify({
+            items: [
+              null,
+              { id: 999, qty: 1 },
+              { id: 0, qty: 2, variant: "Linear Red" },
+            ],
+            likes: [0],
+            code: "DUO900",
+          }),
+        ),
+      );
+      await page.goto("http://127.0.0.1:5173/bag");
+      await page.getByText("₹8,098").waitFor();
+      await click("Decrease Axis 75, Linear Red");
+      assert.equal(await page.getByText("Remove DUO900").count(), 0);
+      await click("View coupons");
+      await page.getByLabel("Coupon code").fill("  duo900 ");
+      await click("Apply");
+      await page
+        .getByRole("alert")
+        .filter({ hasText: /more to unlock/ })
+        .waitFor();
+      await page.getByLabel("Coupon code").fill("  save200 ");
+      await click("Apply");
+      await page.getByText("₹4,299").waitFor();
+      await click("Remove SAVE200");
+      await click("Remove Axis 75, Linear Red");
+      await page.getByText("Your bag is empty").waitFor();
     }
     await page.close();
     assert.deepEqual(errors, []);

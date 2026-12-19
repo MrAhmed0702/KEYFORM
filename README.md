@@ -1,4 +1,4 @@
-﻿# KEYFORM
+# KEYFORM
 
 A responsive mechanical keyboard shop built for the Quickeee engineering assignment. All orders and payments are simulations. Use fictional details only.
 
@@ -25,16 +25,20 @@ Open the local URL printed by Vite. Run `npm run lint` and `npm run build` befor
 
 The orange logo borrows its angle from the rows of a tilted keyboard. The same accent picks out the Escape key and discounts. Neutral surfaces make it easier to compare finishes. The original SVG illustrations share a key drawing function and layout definitions, so the product artwork works offline and stays sharp at different sizes.
 
-React and Vite keep the build small and the state flow visible. App.jsx owns navigation, catalogue controls and bag updates. Checkout.jsx keeps temporary form fields separate. Board.jsx draws the products. Store data, line merging and pricing live in src/store.js. Lucide supplies interface icons.
+React Router maps the catalogue, saved keyboards, bag, coupons, checkout and confirmation to URLs. React.lazy splits the screens into separate chunks. Static hosting needs an index.html fallback for deep links. Vercel rewrites are included.
+
+Redux Toolkit holds the shopping data in one slice so completing an order and emptying the cart are one update. The memoized summary depends on cart lines, coupon code and a timestamp. The store refreshes eligibility at expiry and when the tab becomes visible. src/domain contains the pure rules. src/persistence.js validates legacy numeric product IDs and versioned data before use. Prices come from the catalogue. Only the latest mock receipt is kept in sessionStorage.
+
+Checkout owns the temporary address and payment fields. A single pending timer simulates payment and is cancelled when the shopper leaves. Completion checks the original amount against a new quote. If it changed the shopper must confirm again.
 
 The bag, coupon code and saved items persist in localStorage. Each line combines model and switch type. Changing to an existing combination merges quantities. Prices use whole rupees. Percentage discounts round to the nearest rupee before the cap applies. Eligibility and delivery use the discounted product subtotal before coupons. Delivery is free above ₹999. Cash on delivery uses the final payable amount and requires less than ₹5,000.
 
 ## Verification and presentation
 
-With Google Chrome installed and Vite running at http://127.0.0.1:5173, run `node verify.mjs` to test both viewport sizes and regenerate [screenshots](screens). Run `npx playwright install ffmpeg` once before `node walkthrough.mjs` to record the [walkthrough](KEYFORM-demo.webm).
+Run `npm test` for Vitest domain and Redux tests. With Chrome installed and Vite running at http://127.0.0.1:5173, run `npm run test:e2e` for Playwright checks at 360, 390, 768, 1024 and 1440 pixels. Use `npm run screenshots` to refresh [screenshots](screens). Run `npx playwright install ffmpeg` once before `node walkthrough.mjs` to record the [walkthrough](KEYFORM-demo.webm).
 
 ## Trade-offs and next steps
 
-Navigation uses React state. Refresh returns to the catalogue while preserving the bag. New addresses last only for the current checkout. The bank directory is a sample and app selections simulate UPI IDs. The boards are illustrations rather than manufacturing diagrams. With more time I would add routes for browser history, compare switch sounds, and test the checkout with screen-reader users.
+Routing and Redux increase initial JavaScript size. They give the browser usable history and make checkout state transitions independently testable. New addresses last only for the current checkout. The bank directory is a sample and app selections simulate UPI IDs. The boards are illustrations rather than manufacturing diagrams. With more time I would compare switch sounds, and test the checkout with screen-reader users.
 
 AI assistance was used for implementation, original SVG artwork, automated browser checks and documentation.

@@ -15,9 +15,10 @@ import { products, switches } from "../domain/products";
 import { money } from "../money";
 import Board from "../Board";
 import { Empty } from "../components/Shared";
+const featured = products.slice(0, 3);
 function Hero({ choose }) {
   const [slide, feature] = useState(0);
-  const featured = products.slice(0, 3);
+
   const hero = featured[slide];
   return (
     <section className="hero">
@@ -26,7 +27,7 @@ function Hero({ choose }) {
           <small>
             <em /> KEYFORM SERIES &nbsp; / &nbsp; 0{slide + 1}
           </small>
-          <h1>
+          <h1 aria-live="polite">
             {hero.name}
             <span>.</span>
           </h1>
@@ -41,7 +42,9 @@ function Hero({ choose }) {
         <div className="controls">
           <button
             aria-label="Previous model"
-            onClick={() => feature((slide + 2) % featured.length)}
+            onClick={() =>
+              feature((slide + featured.length - 1) % featured.length)
+            }
           >
             <ArrowLeft />
           </button>
@@ -59,7 +62,7 @@ function Hero({ choose }) {
 }
 function ProductCard({ p, choose }) {
   const dispatch = useDispatch();
-  const likes = useSelector((s) => s.shopping.likes);
+  const saved = useSelector((s) => s.shopping.likes.includes(p.id));
   return (
     <article key={p.id}>
       <div className="photo">
@@ -74,7 +77,7 @@ function ProductCard({ p, choose }) {
         <button
           className="love"
           aria-label={"Save " + p.name}
-          aria-pressed={likes.includes(p.id)}
+          aria-pressed={saved}
           onClick={() => dispatch(actions.toggleSaved(p.id))}
         >
           <Heart />
@@ -165,19 +168,19 @@ export default function Catalog({ page }) {
     else next.delete(key);
     setParams(next, { replace: key === "q" });
   }
+  const Heading = page === "Shop" ? "h2" : "h1";
   const [selected, pick] = useState(null);
   const dialog = useRef(null);
   function choose(p) {
     pick(p);
     dialog.current.showModal();
   }
+  const needle = query.trim().toLowerCase();
   const list = products.filter(
     (p) =>
       (page !== "Saved" || likes.includes(p.id)) &&
       (!size || size === p.size) &&
-      ("keyform " + p.name + " " + p.finish)
-        .toLowerCase()
-        .includes(query.toLowerCase().trim()),
+      ("keyform " + p.name + " " + p.finish).toLowerCase().includes(needle),
   );
   list.sort(
     (a, z) =>
@@ -190,11 +193,12 @@ export default function Catalog({ page }) {
   return (
     <>
       {page === "Shop" && <Hero choose={choose} />}
-      <main>
+      <main id="keyboards">
         <div className="row toolbar">
-          <h2>
-            {page === "Shop" ? "Keyboards" : "Saved"} <sup>({list.length})</sup>
-          </h2>
+          <Heading>
+            {page === "Shop" ? "Keyboards" : "Saved"}{" "}
+            <sup aria-live="polite">({list.length})</sup>
+          </Heading>
           <label className="search">
             <Search />
             <input
