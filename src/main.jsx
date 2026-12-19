@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
-import { makeStore } from "./store";
+import { makeStore } from "./app/store";
 import { watchExpiry } from "./features/shopping/couponExpiry";
 import "./index.css";
 import App from "./App.jsx";

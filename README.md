@@ -27,7 +27,25 @@ The orange logo borrows its angle from the rows of a tilted keyboard. The same a
 
 React Router maps the catalogue, saved keyboards, bag, coupons, checkout and confirmation to URLs. React.lazy splits the screens into separate chunks. Static hosting needs an index.html fallback for deep links. Vercel rewrites are included.
 
-Redux Toolkit holds the shopping data in one slice so completing an order and emptying the cart are one update. The memoized summary depends on cart lines, coupon code and a timestamp. The store refreshes eligibility at expiry and when the tab becomes visible. src/domain contains the pure rules. src/persistence.js validates legacy numeric product IDs and versioned data before use. Prices come from the catalogue. Only the latest mock receipt is kept in sessionStorage.
+## Shopping architecture
+
+Start with [main.jsx](src/main.jsx). It creates the Redux store, starts coupon monitoring and makes the store available to React through Provider. One shopping slice keeps the cart, coupon, wishlist and most recent order together. A successful purchase creates a receipt and clears the cart in one Redux update.
+
+### Trace a quantity change
+
+1. [Bag.jsx](src/pages/Bag.jsx) dispatches `actions.edit({ line, qty: 1 })`. A line is identified by product ID and switch variant.
+2. [shoppingSlice.js](src/features/shopping/shoppingSlice.js) uses `prepareWithTimestamp` when the action is created. The payload describes the edit. The extra field `action.meta.now` records when it happened. Replaying that action later gives the same coupon decision.
+3. The reducer edits the line and calls `reconcileCoupon`. Going from two Axis 75 boards to one reduces the subtotal from ₹8,998 to ₹4,499. DUO900 requires ₹7,500, so the reducer clears the code.
+4. [shoppingSelectors.js](src/features/shopping/shoppingSelectors.js) passes items, coupon code and time to [bill](src/domain/pricing.js). The UI reads the discount and amount due from the returned summary. Saving a favourite leaves those inputs unchanged, so the selector can reuse the summary.
+5. [app/store.js](src/app/store.js) registers a subscription. Redux calls this function after dispatch. It compares the previous and current shopping state and saves only changed groups of data. [persistence.js](src/utils/persistence.js) accepts both the original unversioned bags and version 1 under the localStorage key `keyform`. It validates quantities, IDs and switches, merges matching lines and checks the coupon again on startup.
+
+### When time passes
+
+[couponExpiry.js](src/features/shopping/couponExpiry.js) schedules a refresh at the next expiry. Browsers limit timer delays to about 24.9 days, so longer waits use shorter intervals. A background tab may run timers late. The monitor checks again on `visibilitychange` when the tab becomes visible. It also checks on `pageshow` because Back or Forward can restore a frozen page without restarting the app. Its cleanup function clears the timer and removes both listeners during development reloads.
+
+### When payment finishes
+
+[shoppingThunks.js](src/features/shopping/shoppingThunks.js) creates an order ID and dispatches the completion action. The reducer checks the amount and COD eligibility before copying the purchased items and clearing the bag. The thunk checks the resulting receipt ID and returns it on success or `false` on rejection. A repeat attempt against an empty bag cannot complete. [receiptStorage.js](src/utils/receiptStorage.js) saves only the latest receipt in sessionStorage under `keyform-receipt`. It preserves the original product names and prices across refreshes in the same tab.
 
 Checkout owns the temporary address and payment fields. A single pending timer simulates payment and is cancelled when the shopper leaves. Completion checks the original amount against a new quote. If it changed the shopper must confirm again.
 

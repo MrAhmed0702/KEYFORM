@@ -1,5 +1,5 @@
 import { it, expect, vi, afterEach } from "vitest";
-import { makeStore } from "../src/store";
+import { makeStore } from "../src/app/store";
 import {
   actions,
   shoppingReducer,
@@ -90,4 +90,43 @@ it("rejects COD above the limit and preserves purchased quantities after later e
   expect(getState().shopping.order.items).toEqual([
     { ...axis, qty: 2, name: "Axis 75", price: 4499 },
   ]);
+});
+it("writes only changed shopping data and restores the receipt in a new store", () => {
+  vi.useFakeTimers().setSystemTime(new Date("2026-12-19"));
+  let bag = JSON.stringify({ items: [axis], likes: [1], code: "TYPE15" });
+  let receipt = null;
+  const writeBag = vi.fn((key, value) => {
+    bag = value;
+  });
+  const writeReceipt = vi.fn((key, value) => {
+    receipt = value;
+  });
+  vi.stubGlobal("localStorage", { getItem: () => bag, setItem: writeBag });
+  vi.stubGlobal("sessionStorage", {
+    getItem: () => receipt,
+    setItem: writeReceipt,
+  });
+  const { dispatch, getState } = makeStore();
+  expect(getState().shopping.code).toBe("TYPE15");
+  dispatch(actions.refresh(Date.now() + 1));
+  expect(writeBag).not.toHaveBeenCalled();
+  dispatch(actions.toggleSaved(0));
+  expect(JSON.parse(bag)).toEqual({
+    version: 1,
+    items: [axis],
+    likes: [1, 0],
+    code: "TYPE15",
+  });
+  expect(writeReceipt).not.toHaveBeenCalled();
+  dispatch(completeOrder("UPI", selectSummary(getState()).due));
+  expect(writeReceipt).toHaveBeenCalledOnce();
+  expect(JSON.parse(bag)).toEqual({
+    version: 1,
+    items: [],
+    likes: [1, 0],
+    code: null,
+  });
+  const reloaded = makeStore().getState().shopping;
+  expect(reloaded.order).toEqual(getState().shopping.order);
+  expect(reloaded.likes).toEqual([1, 0]);
 });

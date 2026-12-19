@@ -2,7 +2,7 @@ import { expect, it, vi, afterEach } from "vitest";
 import { bill as quote, deliveryFee, canUseCod } from "../src/domain/pricing";
 import { deal as evaluate, offers, expiresAt } from "../src/domain/coupons";
 import { merge } from "../src/domain/cart";
-import { restore, read, persist } from "../src/persistence";
+import { restore, read, persist } from "../src/utils/persistence";
 const bill = (items, code) => quote(items, code, Date.now());
 const deal = (offer, total) => evaluate(offer, total, Date.now());
 const axis = { id: 0, variant: "Linear Red", qty: 1 };

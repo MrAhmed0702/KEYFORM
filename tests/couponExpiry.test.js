@@ -1,7 +1,7 @@
 import { afterEach, it, expect, vi } from "vitest";
 import { watchExpiry } from "../src/features/shopping/couponExpiry";
 import { offers, expiresAt } from "../src/domain/coupons";
-import { makeStore } from "../src/store";
+import { makeStore } from "../src/app/store";
 import { actions } from "../src/features/shopping/shoppingSlice";
 import { selectSummary } from "../src/features/shopping/shoppingSelectors";
 
