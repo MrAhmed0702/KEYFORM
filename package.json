@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:e2e": "node verify.mjs",
+    "screenshots": "node verify.mjs --screenshots"
   },
   "dependencies": {
     "lucide-react": "^1.21.0",
@@ -20,6 +23,8 @@
     "@vitejs/plugin-react": "^6.3.1",
     "oxlint": "^1.97.0",
     "playwright": "^1.66.1",
-    "vite": "^8.4.3"
+    "prettier": "^3.10.3",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
   }
 }
