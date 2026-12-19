@@ -1,3 +1,7 @@
+import { useCallback } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { completeOrder, selectSummary } from "./store";
+import { Summary } from "./components/Shared";
 import { canPay, canUseCod } from "./domain/pricing";
 import { useEffect, useState } from "react";
 import { money } from "./money";
@@ -22,7 +26,15 @@ const tests = {
 };
 const digits = (s, n) => s.replace(/\D/g, "").slice(0, n);
 
-export default function Checkout({ b, Summary, finish }) {
+export default function Checkout({ go }) {
+  const b = useSelector(selectSummary);
+  const dispatch = useDispatch();
+  const finish = useCallback(
+    (method) => {
+      if (dispatch(completeOrder(method, b.due))) go("Success");
+    },
+    [dispatch, b.due, go],
+  );
   const [addresses, save] = useState([
     "Ahmed Mochi · 22 Hill Road, Bandra West, Mumbai 400050",
   ]);
