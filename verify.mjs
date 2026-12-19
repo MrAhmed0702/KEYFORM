@@ -83,6 +83,12 @@ try {
     assert(await pay.isEnabled());
     await page.getByText("UPI", { exact: true }).click();
     await page.evaluate(() => window.scrollTo(0, 0));
+    await page.getByLabel("UPI ID").fill("fail@upi");
+    await pay.click();
+    assert(
+      await page.getByRole("button", { name: "Processing…" }).isDisabled(),
+    );
+    await page.getByText(/Payment declined/).waitFor();
     await click("Google Pay");
     await snap("checkout");
     await click("Pay ₹8,098");
@@ -103,6 +109,51 @@ try {
     await page.waitForURL("**/saved");
     await page.goto("http://127.0.0.1:5173/checkout");
     await page.getByText("Your bag is empty").waitFor();
+    if (width === 1440) {
+      for (const method of ["Card", "Net banking", "Cash on delivery"]) {
+        await page.goto("http://127.0.0.1:5173/");
+        await click("Shop Axis 75");
+        await click("Add to bag · ₹4,499");
+        await click("Checkout");
+        if (method === "Card") {
+          await page.getByLabel("Delivery address").selectOption("");
+          await page.getByLabel("Full name").fill("Test Person");
+          await page.getByLabel("Street and building").fill("Demo Road");
+          await page.getByLabel("City").fill("Mumbai");
+          await page.getByLabel("PIN code").fill("000000");
+          await click("Save address");
+          assert(await page.getByLabel("PIN code").isVisible());
+          await page.getByLabel("PIN code").fill("400050");
+          await click("Save address");
+          await page
+            .getByText("Test Person, Demo Road, Mumbai, 400050", {
+              exact: true,
+            })
+            .last()
+            .waitFor();
+        }
+        await page.getByRole("radio", { name: new RegExp(method) }).check();
+        if (method === "Card") {
+          await click("RuPay");
+          await page.getByLabel("Expiry MM/YY").fill("1235");
+          await page.getByLabel("CVV").fill("123");
+          await page.getByLabel("Name on card").fill("Demo Cardholder");
+        }
+        if (method === "Net banking") await click("ICICI Bank");
+        await click(
+          method === "Cash on delivery" ? "Place order · ₹4,499" : "Pay ₹4,499",
+        );
+        await page.getByText("Order confirmed.").waitFor();
+        const stored = await page.evaluate(() =>
+          JSON.stringify([localStorage, sessionStorage]),
+        );
+        assert(
+          !/6070000000000000|Demo Cardholder|Test Person|fail@upi|cvv/.test(
+            stored,
+          ),
+        );
+      }
+    }
     await page.close();
     assert.deepEqual(errors, []);
     console.log(width, "passed");
