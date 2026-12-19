@@ -1,0 +1,145 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  background: var(--surface-header);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: var(--border);
+}
+
+.nav {
+  width: var(--container);
+  height: var(--header-h);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.push {
+  flex: 1;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: var(--space-2);
+  font-size: 21px;
+  font-weight: var(--weight-extrabold);
+  letter-spacing: -0.045em;
+  line-height: var(--leading-tight);
+  color: var(--ink);
+}
+
+.logo:hover {
+  color: var(--ink);
+}
+
+.logoMark {
+  display: block;
+  width: 28px;
+  height: 21px;
+  flex-shrink: 0;
+  transform: skew(-20deg);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--accent) 0 7px,
+    transparent 7px 10.5px
+  );
+}
+
+.navlink {
+  margin-left: var(--space-4);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  color: var(--ink-secondary);
+}
+
+.navlink:hover {
+  color: var(--ink);
+}
+
+.savedIcon svg[fill="currentColor"] {
+  color: var(--accent);
+}
+
+.navDot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 1.5px solid var(--bg);
+}
+
+.bag {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 38px;
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--graphite);
+  color: var(--surface);
+  font-size: var(--text-base-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
+}
+
+.bag:hover {
+  background: var(--graphite-hover);
+  color: var(--surface);
+}
+
+.bagCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .nav {
+    gap: var(--space-2);
+  }
+
+  .navlink {
+    display: none;
+  }
+
+  .logo {
+    font-size: var(--text-xl);
+    gap: 7px;
+    padding-right: 0;
+  }
+
+  .logoMark {
+    width: 22px;
+    height: 17px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--accent) 0 5.5px,
+      transparent 5.5px 8.5px
+    );
+  }
+
+  .bag {
+    min-height: 36px;
+    padding: 0 10px;
+    gap: 6px;
+    font-size: 0;
+  }
+}

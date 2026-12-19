@@ -8,6 +8,7 @@ import { products, switches } from "../domain/products";
 import { money } from "../money";
 import Board from "../Board";
 import { Empty } from "../components/Shared";
+import styles from "./Catalog.module.css";
 
 const featured = products.slice(0, 3);
 
@@ -20,38 +21,47 @@ function Hero({ choose }) {
     feature((next + featured.length) % featured.length);
   }
   return (
-    <section className="hero" aria-label="Featured models">
-      <div className="wrap">
-        <div className={"copy" + (moved ? " is-animating" : "")} key={hero.id}>
-          <small className="eyebrow">
-            <em aria-hidden="true" /> KEYFORM SERIES / 0{slide + 1}
+    <section className={styles.hero} aria-label="Featured models">
+      <div className={styles.wrap}>
+        <div
+          className={`${styles.copy} ${moved ? styles.copyAnimating : ""}`}
+          key={hero.id}
+        >
+          <small className={`eyebrow ${styles.heroEyebrow}`}>
+            <em className={styles.heroDot} aria-hidden="true" /> KEYFORM SERIES
+            / 0{slide + 1}
           </small>
-          <h1 aria-live="polite">
+          <h1 className={styles.heroTitle} aria-live="polite">
             {hero.name}
             <span>.</span>
           </h1>
           <p>{hero.size}% layout. Hot-swappable. Built for feel.</p>
-          <div className="hero-specs" aria-label="Specifications">
-            <span className="spec-chip">{hero.finish}</span>
-            <span className="spec-chip tabular">{hero.size}%</span>
-            <span className="spec-chip tabular">{money(hero.price)}</span>
+          <div className={styles.heroSpecs} aria-label="Specifications">
+            <span className={styles.specChip}>{hero.finish}</span>
+            <span className={`${styles.specChip} tabular`}>{hero.size}%</span>
+            <span className={`${styles.specChip} tabular`}>
+              {money(hero.price)}
+            </span>
           </div>
-          <button className="primary" onClick={() => choose(hero)}>
+          <button
+            className={`primary ${styles.heroCta}`}
+            onClick={() => choose(hero)}
+          >
             Shop {hero.name} <ArrowRight />
           </button>
         </div>
         <div
-          className={"art" + (moved ? " is-animating" : "")}
+          className={`${styles.art} ${moved ? styles.artAnimating : ""}`}
           key={"art-" + hero.id}
         >
           <Board p={hero} />
         </div>
-        <div className="controls">
-          <div className="hero-dots" aria-hidden="true">
+        <div className={styles.controls}>
+          <div className={styles.heroDots} aria-hidden="true">
             {featured.map((item, index) => (
               <span
                 key={item.id}
-                className={index === slide ? "active" : undefined}
+                className={index === slide ? styles.dotActive : undefined}
               />
             ))}
           </div>
@@ -72,18 +82,20 @@ function ProductCard({ p, choose }) {
   const dispatch = useDispatch();
   const saved = useSelector((state) => selectWishlistIds(state).includes(p.id));
   return (
-    <article className="card" key={p.id}>
-      <div className="photo">
+    <article className={styles.card} key={p.id}>
+      <div className={styles.photo}>
         <button
-          className="preview"
+          className={styles.preview}
           aria-label={"Choose " + p.name}
           onClick={() => choose(p)}
         >
           <Board p={p} />
         </button>
-        <small className="discount-tag tabular">−{p.off}%</small>
+        <small className={`discount-tag tabular ${styles.cardDiscount}`}>
+          −{p.off}%
+        </small>
         <button
-          className="love"
+          className={styles.love}
           aria-label={"Save " + p.name}
           aria-pressed={saved}
           onClick={() => dispatch(actions.toggleSaved(p.id))}
@@ -91,7 +103,7 @@ function ProductCard({ p, choose }) {
           <Heart />
         </button>
       </div>
-      <div className="details">
+      <div className={styles.details}>
         <div className="spec-line">
           <span
             className="swatch"
@@ -104,16 +116,16 @@ function ProductCard({ p, choose }) {
           </span>
           <small className="tabular">{p.size}%</small>
         </div>
-        <div className="row card-footer">
-          <div className="card-meta">
+        <div className={`row ${styles.cardFooter}`}>
+          <div className={styles.cardMeta}>
             <h3>{p.name}</h3>
             <div className="price-line">
               <strong className="price tabular">{money(p.price)}</strong>
-              <del className="mrp tabular">{money(p.mrp)}</del>
+              <del className="tabular">{money(p.mrp)}</del>
             </div>
           </div>
           <button
-            className="square"
+            className={styles.addBtn}
             aria-label={"Add " + p.name}
             onClick={() => choose(p)}
           >
@@ -131,6 +143,7 @@ function VariantDialog({ dialog, selected }) {
   return (
     <dialog
       ref={dialog}
+      className={styles.dialog}
       aria-label="Choose switches"
       onClick={(e) => {
         if (e.target === dialog.current) dialog.current.close();
@@ -139,7 +152,7 @@ function VariantDialog({ dialog, selected }) {
       <button
         type="button"
         aria-label="Close"
-        className="close icon-link"
+        className={`icon-btn ${styles.close}`}
         onClick={() => dialog.current.close()}
       >
         <X />
@@ -160,7 +173,7 @@ function VariantDialog({ dialog, selected }) {
             navigate("/bag");
           }}
         >
-          <div className="dialog-stage">
+          <div className={styles.dialogStage}>
             <Board p={selected} />
           </div>
           <div className="spec-line">
@@ -179,16 +192,16 @@ function VariantDialog({ dialog, selected }) {
             <small className="tabular">{selected.size}%</small>
             <small className="discount-tag tabular">−{selected.off}%</small>
           </div>
-          <div className="row dialog-head">
+          <div className={`row ${styles.dialogHead}`}>
             <h2>{selected.name}</h2>
             <div className="price-line">
               <strong className="price tabular">
                 {money(selected.price)}
               </strong>
-              <del className="mrp tabular">{money(selected.mrp)}</del>
+              <del className="tabular">{money(selected.mrp)}</del>
             </div>
           </div>
-          <label className="dialog-field">
+          <label className={styles.dialogField}>
             Switch type
             <select name="variant">
               {switches.map((s) => (
@@ -251,13 +264,13 @@ export default function Catalog({ page }) {
     <>
       {page === "Shop" && <Hero choose={choose} />}
       <main id="keyboards">
-        <div className="catalog-head">
-          <div className="row toolbar">
+        <div className={styles.catalogHead}>
+          <div className={`row ${styles.toolbar}`}>
             <Heading>
               {page === "Shop" ? "Keyboards" : "Saved"}{" "}
               <sup aria-live="polite">({list.length})</sup>
             </Heading>
-            <label className="search">
+            <label className={styles.search}>
               <Search aria-hidden="true" />
               <input
                 id="search"
@@ -268,8 +281,8 @@ export default function Catalog({ page }) {
                 onChange={(e) => update("q", e.target.value)}
               />
             </label>
-            <label className="sort">
-              <span className="sort-label">Sort by</span>
+            <label className={styles.sort}>
+              <span className={styles.sortLabel}>Sort by</span>
               <select
                 aria-label="Sort by"
                 value={sort}
@@ -286,7 +299,11 @@ export default function Catalog({ page }) {
               </select>
             </label>
           </div>
-          <div className="filters" role="group" aria-label="Filter by layout">
+          <div
+            className={styles.filters}
+            role="group"
+            aria-label="Filter by layout"
+          >
             {[0, 60, 65, 75, 80].map((n) => (
               <button
                 key={n}
@@ -307,7 +324,7 @@ export default function Catalog({ page }) {
             }
           />
         ) : (
-          <div className="grid">
+          <div className={styles.grid}>
             {list.map((p) => (
               <ProductCard key={p.id} p={p} choose={choose} />
             ))}

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, MapPin } from "lucide-react";
+import checkoutStyles from "./Checkout.module.css";
+import styles from "./AddressSection.module.css";
 
 export const defaultAddress =
   "Ahmed Mochi · 22 Hill Road, Bandra West, Mumbai 400050";
@@ -8,18 +10,18 @@ export function AddressSection({ address, choose }) {
   const [addresses, save] = useState([defaultAddress]);
   return (
     <section className="panel">
-      <div className="section-head">
-        <div className="section-head-title">
-          <span className="step-num" aria-hidden="true">
+      <div className={checkoutStyles.sectionHead}>
+        <div className={checkoutStyles.sectionHeadTitle}>
+          <span className={checkoutStyles.stepNum} aria-hidden="true">
             1
           </span>
           <h3 id="address-title">Delivery address</h3>
         </div>
-        <div className="address-picker">
+        <div className={styles.addressPicker}>
           <span aria-hidden="true">{address ? "Change" : "Choose"}</span>
           <ChevronDown aria-hidden="true" />
           <select
-            className="address-select-overlay"
+            className={styles.addressSelectOverlay}
             aria-label="Delivery address"
             value={address}
             onChange={(e) => choose(e.target.value)}
@@ -35,18 +37,18 @@ export function AddressSection({ address, choose }) {
       </div>
 
       {address ? (
-        <div className="address-card">
-          <div className="address-icon" aria-hidden="true">
+        <div className={styles.addressCard}>
+          <div className={styles.addressIcon} aria-hidden="true">
             <MapPin />
           </div>
-          <div className="address-content">
+          <div className={styles.addressContent}>
             <small>Deliver to</small>
-            <p className="address-value">{address}</p>
+            <p className={styles.addressValue}>{address}</p>
           </div>
         </div>
       ) : (
         <form
-          className="address-form"
+          className={styles.addressForm}
           onSubmit={(e) => {
             e.preventDefault();
             const a = Array.from(new FormData(e.target).values())
@@ -58,7 +60,7 @@ export function AddressSection({ address, choose }) {
         >
           {["Full name", "Street and building", "City", "PIN code"].map(
             (s, i) => (
-              <label key={s} className={i < 2 ? "full" : undefined}>
+              <label key={s} className={i < 2 ? styles.full : undefined}>
                 {s}
                 <input
                   name={s}
@@ -82,7 +84,7 @@ export function AddressSection({ address, choose }) {
               </label>
             ),
           )}
-          <div className="address-form-actions">
+          <div className={styles.addressFormActions}>
             <button className="primary">Save address</button>
             <button
               type="button"

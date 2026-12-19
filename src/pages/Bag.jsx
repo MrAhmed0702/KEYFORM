@@ -11,6 +11,7 @@ import { byId, switches } from "../domain/products";
 import { money } from "../money";
 import Board from "../Board";
 import { Empty, Summary } from "../components/Shared";
+import styles from "./Bag.module.css";
 
 function CartItem({ item }) {
   const dispatch = useDispatch();
@@ -21,12 +22,12 @@ function CartItem({ item }) {
   }
 
   return (
-    <article className="bag-item">
-      <div className="bag-thumb">
+    <article className={styles.bagItem}>
+      <div className={styles.bagThumb}>
         <Board p={product} />
       </div>
-      <div className="bag-body">
-        <div className="row bag-item-head">
+      <div className={styles.bagBody}>
+        <div className={`row ${styles.bagItemHead}`}>
           <div>
             <div className="spec-line">
               <span
@@ -44,7 +45,7 @@ function CartItem({ item }) {
               <small className="tabular">{product.size}%</small>
             </div>
             <h3>{product.name}</h3>
-            <div className="bag-unit tabular">
+            <div className={`${styles.bagUnit} tabular`}>
               <span>{money(product.price)} each</span>
               {product.mrp > product.price && (
                 <del>{money(product.mrp)}</del>
@@ -52,7 +53,7 @@ function CartItem({ item }) {
             </div>
           </div>
           <button
-            className="remove-btn"
+            className={styles.removeBtn}
             aria-label={"Remove " + label}
             onClick={() => dispatch(actions.remove(item))}
           >
@@ -60,8 +61,8 @@ function CartItem({ item }) {
           </button>
         </div>
 
-        <div className="switch-row">
-          <span className="switch-tag" aria-hidden="true">
+        <div className={styles.switchRow}>
+          <span className={styles.switchTag} aria-hidden="true">
             Switch
           </span>
           <select
@@ -82,8 +83,12 @@ function CartItem({ item }) {
           </select>
         </div>
 
-        <div className="row bag-item-foot">
-          <div className="step" role="group" aria-label={"Quantity for " + label}>
+        <div className={`row ${styles.bagItemFoot}`}>
+          <div
+            className={styles.step}
+            role="group"
+            aria-label={"Quantity for " + label}
+          >
             <button
               aria-label={"Decrease " + label}
               disabled={item.qty === 1}
@@ -91,7 +96,7 @@ function CartItem({ item }) {
             >
               −
             </button>
-            <span className="step-qty" aria-live="polite">
+            <span className={styles.stepQty} aria-live="polite">
               {item.qty}
             </span>
             <button
@@ -101,7 +106,7 @@ function CartItem({ item }) {
               +
             </button>
           </div>
-          <div className="bag-line-total">
+          <div className={styles.bagLineTotal}>
             <strong>{money(product.price * item.qty)}</strong>
             {product.mrp > product.price && (
               <span>{money(product.mrp * item.qty)}</span>
@@ -138,53 +143,55 @@ export default function Bag() {
       ) : (
         <div className="split">
           <div>
-            <div className="panel bag-list">
+            <div className={`panel ${styles.bagList}`}>
               {items.map((item) => (
                 <CartItem key={item.id + item.variant} item={item} />
               ))}
             </div>
 
             <div
-              className={"coupon-strip" + (summary.coupon ? " is-applied" : "")}
+              className={`${styles.couponStrip} ${summary.coupon ? styles.isApplied : ""}`}
             >
-              <div className="coupon-strip-info">
-                <div className="coupon-strip-icon" aria-hidden="true">
+              <div className={styles.couponStripInfo}>
+                <div className={styles.couponStripIcon} aria-hidden="true">
                   <Tag />
                 </div>
                 <div>
                   {summary.coupon ? (
                     <>
-                      <div className="coupon-strip-title">
+                      <div className={styles.couponStripTitle}>
                         <span className="mono">{code}</span>
-                        <span className="saved-badge">
+                        <span className={styles.savedBadge}>
                           Saved {money(summary.saving)}
                         </span>
                       </div>
-                      <div className="coupon-strip-sub">
+                      <div className={styles.couponStripSub}>
                         {summary.coupon.title} applied to your bag
                       </div>
                     </>
                   ) : bestOffer ? (
                     <>
-                      <div className="coupon-strip-title">
+                      <div className={styles.couponStripTitle}>
                         Save {money(bestOffer.saving)} with{" "}
                         <span className="mono">{bestOffer.code}</span>
                       </div>
-                      <div className="coupon-strip-sub">
+                      <div className={styles.couponStripSub}>
                         Best available offer for your current bag
                       </div>
                     </>
                   ) : (
                     <>
-                      <div className="coupon-strip-title">Have a coupon?</div>
-                      <div className="coupon-strip-sub">
+                      <div className={styles.couponStripTitle}>
+                        Have a coupon?
+                      </div>
+                      <div className={styles.couponStripSub}>
                         Browse offers and unlock requirements
                       </div>
                     </>
                   )}
                 </div>
               </div>
-              <div className="coupon-strip-actions">
+              <div className={styles.couponStripActions}>
                 {summary.coupon && (
                   <button
                     className="secondary"

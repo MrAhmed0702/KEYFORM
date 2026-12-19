@@ -1,5 +1,6 @@
 import { AlertCircle } from "lucide-react";
 import { banks, testCards, validUpi as checkUpi } from "../domain/validation";
+import styles from "./PaymentFields.module.css";
 
 const digits = (s, n) => s.replace(/\D/g, "").slice(0, n);
 
@@ -32,7 +33,7 @@ export function UpiPayment({ upi, setUpi, warn }) {
   const invalid = !!upi && !validUpi;
   return (
     <>
-      <div className="choice-grid" role="group" aria-label="Quick UPI apps">
+      <div className={styles.choiceGrid} role="group" aria-label="Quick UPI apps">
         {upiApps.map((app) => {
           const id = "demo@" + app.handle;
           const active = upi.toLowerCase() === id;
@@ -40,14 +41,14 @@ export function UpiPayment({ upi, setUpi, warn }) {
             <button
               type="button"
               key={app.name}
-              className={"choice-tile" + (active ? " is-active" : "")}
+              className={`${styles.choiceTile} ${active ? styles.isActive : ""}`}
               aria-pressed={active}
               onClick={() => {
                 setUpi(id);
                 warn("");
               }}
             >
-              <span className="tile-mark" aria-hidden="true">
+              <span className={styles.tileMark} aria-hidden="true">
                 {app.mark}
               </span>
               {app.name}
@@ -55,11 +56,11 @@ export function UpiPayment({ upi, setUpi, warn }) {
           );
         })}
       </div>
-      <div className="field-cell">
+      <div className={styles.fieldCell}>
         <label>
           UPI ID
           <input
-            className="input-mono"
+            className={styles.inputMono}
             placeholder="name@bank"
             value={upi}
             aria-invalid={invalid}
@@ -89,22 +90,26 @@ export function CardPayment({ card, setCard, errors: allErrors }) {
   }
   return (
     <>
-      <p className="method-hint">
+      <p className="hint-text">
         Select a preset test card, then enter a future expiry and any three test
         digits.
       </p>
-      <div className="choice-grid" role="group" aria-label="Test card presets">
+      <div
+        className={styles.choiceGrid}
+        role="group"
+        aria-label="Test card presets"
+      >
         {Object.entries(testCards).map(([num, type]) => {
           const active = number === num;
           return (
             <button
               type="button"
               key={type}
-              className={"choice-tile" + (active ? " is-active" : "")}
+              className={`${styles.choiceTile} ${active ? styles.isActive : ""}`}
               aria-pressed={active}
               onClick={() => change("number", num)}
             >
-              <span className="tile-mark" aria-hidden="true">
+              <span className={styles.tileMark} aria-hidden="true">
                 {cardMarks[type] || type[0]}
               </span>
               {type}
@@ -112,15 +117,14 @@ export function CardPayment({ card, setCard, errors: allErrors }) {
           );
         })}
       </div>
-      <div className="field-cell">
-        <div className="label-head">
+      <div className={styles.fieldCell}>
+        <div className={styles.labelHead}>
           <label htmlFor="card-number">Test card number</label>
-          {brand && <span className="brand-pill">{brand}</span>}
+          {brand && <span className={styles.brandPill}>{brand}</span>}
         </div>
         <input
           id="card-number"
-          className="input-mono"
-          style={{ marginTop: 6 }}
+          className={`${styles.inputMono} ${styles.cardNumberInput}`}
           placeholder="Select a preset card above"
           autoComplete="off"
           inputMode="numeric"
@@ -132,12 +136,12 @@ export function CardPayment({ card, setCard, errors: allErrors }) {
           <ErrorNote id="number-error" message={errors.number} />
         )}
       </div>
-      <div className="field-grid">
-        <div className="field-cell">
+      <div className={styles.fieldGrid}>
+        <div className={styles.fieldCell}>
           <label>
             Expiry MM/YY
             <input
-              className="input-mono"
+              className={styles.inputMono}
               placeholder="MM/YY"
               inputMode="numeric"
               value={expiry}
@@ -154,11 +158,11 @@ export function CardPayment({ card, setCard, errors: allErrors }) {
             <ErrorNote id="expiry-error" message={errors.expiry} />
           )}
         </div>
-        <div className="field-cell">
+        <div className={styles.fieldCell}>
           <label>
             CVV
             <input
-              className="input-mono"
+              className={styles.inputMono}
               type="password"
               placeholder="•••"
               {...feedback("cvv", errors)}
@@ -171,7 +175,7 @@ export function CardPayment({ card, setCard, errors: allErrors }) {
           {errors.cvv && <ErrorNote id="cvv-error" message={errors.cvv} />}
         </div>
       </div>
-      <div className="field-cell">
+      <div className={styles.fieldCell}>
         <label>
           Name on card
           <input
@@ -191,18 +195,18 @@ export function CardPayment({ card, setCard, errors: allErrors }) {
 export function NetBanking({ bank, setBank }) {
   return (
     <>
-      <div className="choice-grid" role="group" aria-label="Popular banks">
+      <div className={styles.choiceGrid} role="group" aria-label="Popular banks">
         {banks.slice(0, 3).map((s) => {
           const active = bank === s;
           return (
             <button
               type="button"
               key={s}
-              className={"choice-tile" + (active ? " is-active" : "")}
+              className={`${styles.choiceTile} ${active ? styles.isActive : ""}`}
               aria-pressed={active}
               onClick={() => setBank(s)}
             >
-              <span className="tile-mark" aria-hidden="true">
+              <span className={styles.tileMark} aria-hidden="true">
                 {s[0]}
               </span>
               {s}

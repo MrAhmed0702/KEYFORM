@@ -19,6 +19,7 @@ import { banks, testCards, validUpi, cardErrors } from "./domain/validation";
 import { useMockPayment } from "./checkout/useMockPayment";
 import { AddressSection, defaultAddress } from "./checkout/AddressSection";
 import { CardPayment, UpiPayment, NetBanking } from "./checkout/PaymentFields";
+import styles from "./checkout/Checkout.module.css";
 
 const methods = {
   upi: {
@@ -80,40 +81,36 @@ export default function Checkout() {
     <>
       <div className="page-head">
         <h1>Checkout</h1>
-        <span className="demo-badge">
+        <span className={styles.demoBadge}>
           <Info aria-hidden="true" /> Demo only · Use fictional details
         </span>
       </div>
       <div className="split">
-        <fieldset className="checkout-stack" disabled={busy}>
+        <fieldset className={styles.checkoutStack} disabled={busy}>
           <AddressSection address={address} choose={choose} />
           <section
             className="panel"
             role="radiogroup"
             aria-labelledby="payment-title"
           >
-            <div className="section-head">
-              <div className="section-head-title">
-                <span className="step-num" aria-hidden="true">
+            <div className={styles.sectionHead}>
+              <div className={styles.sectionHeadTitle}>
+                <span className={styles.stepNum} aria-hidden="true">
                   2
                 </span>
                 <h3 id="payment-title">Payment method</h3>
               </div>
             </div>
-            <div className="method-list">
+            <div className={styles.methodList}>
               {Object.entries(methods).map(([key, { label, desc, Icon }]) => {
                 const disabled = key === "cod" && !codAllowed;
                 const selected = method === key;
                 return (
                   <div
                     key={key}
-                    className={
-                      "method-card" +
-                      (selected ? " is-selected" : "") +
-                      (disabled ? " is-disabled" : "")
-                    }
+                    className={`${styles.methodCard} ${selected ? styles.isSelected : ""} ${disabled ? styles.isDisabled : ""}`}
                   >
-                    <label className="method-header">
+                    <label className={styles.methodHeader}>
                       <input
                         type="radio"
                         name="method"
@@ -124,19 +121,21 @@ export default function Checkout() {
                           warn("");
                         }}
                       />
-                      <span className="method-icon" aria-hidden="true">
+                      <span className={styles.methodIcon} aria-hidden="true">
                         <Icon />
                       </span>
-                      <span className="method-info">
-                        <span className="method-title">{label}</span>
-                        <span className="method-sub">{desc}</span>
+                      <span className={styles.methodInfo}>
+                        <span className={styles.methodTitle}>{label}</span>
+                        <span className={styles.methodSub}>{desc}</span>
                       </span>
                       {disabled && (
-                        <span className="unavailable-chip">Unavailable</span>
+                        <span className={styles.unavailableChip}>
+                          Unavailable
+                        </span>
                       )}
                     </label>
                     {selected && key !== "cod" && (
-                      <div className="method-body">
+                      <div className={styles.methodBody}>
                         {key === "upi" && (
                           <UpiPayment upi={upi} setUpi={setUpi} warn={warn} />
                         )}
@@ -159,15 +158,15 @@ export default function Checkout() {
           </section>
         </fieldset>
         <Summary summary={summary}>
-          <div className="pay" aria-live="polite">
+          <div className={styles.pay} aria-live="polite">
             {error && (
               <div className="alert-banner" role="alert">
                 <AlertCircle aria-hidden="true" />
                 <span>{error}</span>
               </div>
             )}
-            <div className="pay-row">
-              <div className="pay-mobile-meta">
+            <div className={styles.payRow}>
+              <div className={styles.payMobileMeta}>
                 <small>Amount payable</small>
                 <strong>{money(summary.due)}</strong>
               </div>

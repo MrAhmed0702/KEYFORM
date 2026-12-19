@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { ArrowRight, Check, Keyboard, Tag, Truck } from "lucide-react";
 import { freeDeliveryMinimum } from "../domain/pricing";
 import { money } from "../money";
+import styles from "./Shared.module.css";
 
 function formatDelta(value) {
   if (value < 0) return "−" + money(Math.abs(value));
@@ -10,8 +11,8 @@ function formatDelta(value) {
 
 export function Empty({ title }) {
   return (
-    <section className="panel narrow empty-state">
-      <div className="empty-icon" aria-hidden="true">
+    <section className={`panel narrow ${styles.emptyState}`}>
+      <div className={styles.emptyIcon} aria-hidden="true">
         <Keyboard />
       </div>
       <h3>{title}</h3>
@@ -33,40 +34,44 @@ export function Summary({ summary, children }) {
   const unlocked = summary.shipping === 0;
 
   return (
-    <aside className="panel summary" aria-label="Order summary">
-      <h3>Order summary</h3>
-      <div className="summary-rows">
-        <div className="row summary-row">
+    <aside className={`panel ${styles.summary}`} aria-label="Order summary">
+      <h3 className={styles.summaryTitle}>Order summary</h3>
+      <div className={styles.summaryRows}>
+        <div className={`row ${styles.summaryRow}`}>
           <span>Total MRP</span>
           <b>{money(summary.mrp)}</b>
         </div>
         {productDiscount < 0 && (
-          <div className="row summary-row is-discount">
+          <div className={`row ${styles.summaryRow} ${styles.isDiscount}`}>
             <span>Product discount</span>
             <b>{formatDelta(productDiscount)}</b>
           </div>
         )}
         {summary.coupon ? (
-          <div className="row summary-row is-coupon">
+          <div className={`row ${styles.summaryRow} ${styles.isCoupon}`}>
             <span>
               <Tag aria-hidden="true" /> Coupon {summary.coupon.code}
             </span>
             <b>{formatDelta(-summary.saving)}</b>
           </div>
         ) : (
-          <div className="row summary-row">
+          <div className={`row ${styles.summaryRow}`}>
             <span>Coupon</span>
             <b>—</b>
           </div>
         )}
-        <div className={"row summary-row" + (unlocked ? " is-free" : "")}>
+        <div
+          className={`row ${styles.summaryRow} ${unlocked ? styles.isFree : ""}`}
+        >
           <span>Delivery</span>
           <b>{unlocked ? "Free" : money(summary.shipping)}</b>
         </div>
       </div>
 
-      <div className={"shipping-meter" + (unlocked ? " unlocked" : "")}>
-        <div className="shipping-meter-label">
+      <div
+        className={`${styles.shippingMeter} ${unlocked ? styles.unlocked : ""}`}
+      >
+        <div className={styles.shippingMeterLabel}>
           {unlocked ? (
             <>
               <Check aria-hidden="true" /> Free delivery unlocked
@@ -86,16 +91,16 @@ export function Summary({ summary, children }) {
         )}
       </div>
 
-      <div className="row summary-total">
-        <span className="summary-total-label">Total</span>
+      <div className={`row ${styles.summaryTotal}`}>
+        <span className={styles.summaryTotalLabel}>Total</span>
         <strong>{money(summary.due)}</strong>
       </div>
       {totalSaved > 0 && (
-        <div className="savings-pill tabular">
+        <div className={`${styles.savingsPill} tabular`}>
           You save {money(totalSaved)} on this order
         </div>
       )}
-      <div className="summary-actions">{children}</div>
+      <div className={styles.summaryActions}>{children}</div>
     </aside>
   );
 }

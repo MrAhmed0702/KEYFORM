@@ -1,4 +1,5 @@
-﻿import { memo, useId } from "react";
+import { memo, useId } from "react";
+import styles from "./Board.module.css";
 
 const rows = [
   "Esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 Del",
@@ -63,7 +64,7 @@ export default memo(function Board({ p }) {
   }
   return (
     <svg
-      className="board"
+      className={`board ${styles.board}`}
       viewBox={"0 0 " + w + " " + (h + 10)}
       role="img"
       aria-label={p.name + " in " + p.finish}

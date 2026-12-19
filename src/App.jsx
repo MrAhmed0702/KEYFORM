@@ -16,7 +16,7 @@ import {
 import { ArrowLeft } from "lucide-react";
 import { useSelector } from "react-redux";
 import Header from "./components/Header";
-import "./App.css";
+import styles from "./App.module.css";
 const Catalog = lazy(() => import("./pages/Catalog"));
 const Bag = lazy(() => import("./pages/Bag"));
 const Coupons = lazy(() => import("./pages/Coupons"));
@@ -42,8 +42,8 @@ function ShoppingPage() {
     return <Navigate replace to={completed ? "/success/" + orderId : "/bag"} />;
   }
   return (
-    <main className={checkout ? "checkout-main" : undefined}>
-      <Link className="back" to={bag ? "/" : "/bag"}>
+    <main className={checkout ? styles.checkoutMain : undefined}>
+      <Link className={styles.back} to={bag ? "/" : "/bag"}>
         <ArrowLeft />
         {bag ? "All keyboards" : "Back to bag"}
       </Link>
@@ -121,8 +121,9 @@ export default function App() {
       >
         <Screens />
       </Suspense>
-      <footer>
-        Made with <span>♥</span> by Ahmed Mohammed Mochi
+      <footer className={styles.footer}>
+        Made with <span className={styles.footerHeart}>♥</span> by Ahmed
+        Mohammed Mochi
       </footer>
     </BrowserRouter>
   );
